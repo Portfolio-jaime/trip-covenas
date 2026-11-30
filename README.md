@@ -23,7 +23,7 @@ Sitio del viaje familiar a Coveñas (Sucre, Colombia): **cuentas claras por pers
 ## Qué hace
 
 **Cuentas**
-- La cabaña ($6.860.000 COP, 6 noches) se reparte **por noche y por persona**, no parejo: quien
+- La cabaña ($7.500.000 COP: 6 noches a $1.250.000) se reparte **por noche y por persona**, no parejo: quien
   llega o se va distinto paga proporcional, sin casos especiales.
 - Cada grupo familiar ve lo que le corresponde, lo abonado, lo que falta y si está al día.
 - **Cuotas por persona**: el abono de cada familia cubre primero al principal y lo que sobra pasa a
