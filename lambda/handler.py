@@ -433,6 +433,79 @@ def _names_match(a: str, b: str) -> bool:
     return _normalize(a) == _normalize(b) and _normalize(a) != ""
 
 
+_BOGOTA = timezone(timedelta(hours=-5))
+
+
+def _money_es(value: Any) -> str:
+    return "$" + f"{_to_money_int(value):,}".replace(",", ".")
+
+
+def _data_warnings(
+    personas: list[dict],
+    abonos: list[dict],
+    abonos_values: list[list[Any]],
+    gastos: list[dict],
+    extra_sheets: dict[str, list[list[Any]]] | None,
+    today: date,
+) -> list[dict]:
+    """Things in the sheet that are probably typos and quietly skew the numbers.
+
+    Shown on the page so whoever edits the sheet can fix them; nothing here
+    changes a calculation.
+    """
+    avisos: list[dict] = []
+
+    def add(tipo: str, texto: str) -> None:
+        avisos.append({"tipo": tipo, "texto": texto})
+
+    nombres = {_normalize(p["nombre"]) for p in personas}
+
+    # Rows are keyed on the date column, so an abono typed without a date is
+    # never parsed at all - the page leaves it out while the sheet's own
+    # formulas (Cuotas, Resumen) still count it. Look for those in the raw rows.
+    header_idx, colmap, _ = _find_header_row(abonos_values, COL_FECHA)
+    if header_idx != -1:
+        for row in abonos_values[header_idx + 1 :]:
+            nombre = _cell(row, colmap, COL_NOMBRE)
+            valor = _to_number(_cell(row, colmap, COL_VALOR, 0))
+            if _cell(row, colmap, COL_FECHA) is None and nombre and valor:
+                add("sin-fecha", f"El abono de {str(nombre).strip()} por {_money_es(valor)} no tiene fecha: "
+                                 "la página no lo cuenta (la hoja sí). Ponle la fecha en Abonos.")
+
+    for a in abonos:
+        quien = a["nombre"] or "(sin nombre)"
+        d = _serial_to_date(a["fecha"])
+        if d is not None and d > today:
+            add("fecha-futura", f"El abono de {quien} por {_money_es(a['valor'])} tiene fecha "
+                                f"{d.strftime('%d/%m/%Y')}, en el futuro. ¿Año equivocado?")
+        if a["nombre"] and _normalize(a["nombre"]) not in nombres:
+            add("nombre-desconocido", f"El abono de \"{a['nombre']}\" por {_money_es(a['valor'])} no coincide "
+                                      "con ningún nombre de la pestaña Personas: no se le aplica a nadie.")
+
+    for g in gastos:
+        d = _serial_to_date(g["fecha"])
+        if d is not None and d > today:
+            que = g["descripcion"] or g["categoria"] or "un gasto"
+            add("fecha-futura", f"El gasto \"{que}\" por {_money_es(g['valor'])} tiene fecha "
+                                f"{d.strftime('%d/%m/%Y')}, en el futuro. ¿Año equivocado?")
+
+    for p in personas:
+        if not p["noches"]:
+            add("sin-noches", f"{p['nombre']} tiene 0 noches en Personas: no paga cabaña.")
+
+    for title, values in (extra_sheets or {}).items():
+        if _normalize(title) != "cuotas":
+            continue
+        for row in values:
+            if len(row) < 2 or not _normalize(row[0]).startswith("control"):
+                continue
+            valor = _to_number(row[1])
+            if round(valor) != 0:
+                etiqueta = str(row[0]).split("(")[0].strip()
+                add("control-cuotas", f"En la pestaña Cuotas, \"{etiqueta}\" da {_money_es(valor)} y debería dar 0.")
+    return avisos
+
+
 def build_summary(
     cabana_values: list[list[Any]],
     personas_values: list[list[Any]],
@@ -440,6 +513,7 @@ def build_summary(
     gastos_values: list[list[Any]],
     extra_sheets: dict[str, list[list[Any]]] | None = None,
     gastos_recent_limit: int = 10,
+    today: date | None = None,
 ) -> dict:
     cabana = parse_cabana(cabana_values)
     personas = parse_personas(personas_values)
@@ -612,6 +686,9 @@ def build_summary(
         "abonos": abonos_out,
         "gastos": gastos_out,
         "ultimosGastos": gastos_out[:gastos_recent_limit],
+        "avisos": _data_warnings(
+            personas, abonos, abonos_values, gastos, extra_sheets, today or datetime.now(_BOGOTA).date()
+        ),
         # Keyed by the tab's actual title in the live Sheet, in tab order -
         # the frontend builds one pestaña per key, so a new tab shows up
         # here with no Lambda change and no frontend change either.

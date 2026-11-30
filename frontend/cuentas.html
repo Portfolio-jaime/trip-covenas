@@ -48,6 +48,7 @@
 
   <!-- ---------------- RESUMEN ---------------- -->
   <div class="tabpanel active" id="panel-resumen">
+    <div class="avisos" id="avisos" role="status" hidden></div>
     <div class="stats" id="stats">
       <div class="stat-card"><p class="k">Costo total viaje</p><p class="v" id="stat-total">—</p></div>
       <div class="stat-card"><p class="k">Recaudado</p><p class="v ocean" id="stat-abonado">—</p></div>
@@ -313,6 +314,18 @@
     });
   }
 
+  // ---------------- Avisos de datos ----------------
+  // Posibles errores de digitación en la hoja (fechas en el futuro, nombres que no
+  // coinciden, controles de Cuotas distintos de 0). Solo informan; no cambian cálculos.
+  function renderAvisos(avisos) {
+    var box = document.getElementById("avisos");
+    if (!avisos || avisos.length === 0) { box.hidden = true; box.innerHTML = ""; return; }
+    box.innerHTML = '<b>⚠️ Revisar en la hoja</b><ul>' +
+      avisos.map(function (a) { return "<li>" + escapeHtml(a.texto) + "</li>"; }).join("") +
+      "</ul>";
+    box.hidden = false;
+  }
+
   // ---------------- Extra fields (unknown new columns) ----------------
   // Any column a family member adds to Personas/Abonos/Gastos that isn't
   // one the Lambda already models shows up here generically - keeps a new
@@ -575,6 +588,7 @@
     document.getElementById("stat-pendiente").textContent = fmt(data.totales.pendienteRecaudar);
     document.getElementById("stat-persona").textContent = fmt(data.totales.faltaCabanaPorPersona || 0);
 
+    renderAvisos(data.avisos);
     renderGroups(data.grupos || []);
     renderPersonas(data.personas || []);
     wireShareButton(data);
