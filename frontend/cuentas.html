@@ -58,7 +58,7 @@
     <section class="block">
       <div class="section-head">
         <h2>Balance por grupo</h2>
-        <p class="section-note">Detalle por persona en la pestaña "Personas"</p>
+        <button type="button" class="share-btn" id="share-whatsapp" disabled>📋 Copiar para WhatsApp</button>
       </div>
       <div class="balance-list" id="balance-list">
         <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
@@ -449,6 +449,119 @@
     });
   }
 
+  // ---------------- Mensaje para WhatsApp ----------------
+  // Arma el resumen de "lo que falta de la cabaña" por familia y por persona, en el
+  // formato de WhatsApp (*negrita*). Usa los mismos números que la página.
+  function firstName(nombre) { return String(nombre || "").trim().split(/\s+/)[0]; }
+
+  function groupTitle(nombre) {
+    return /^casa\s/i.test(nombre) ? nombre : "Grupo " + nombre;
+  }
+
+  function buildWhatsappText(data) {
+    var cab = data.cabaña || {};
+    var personas = data.personas || [];
+    var abonos = data.abonos || [];
+    var nochesViaje = cab.noches || 0;
+    var cuotaCompleta = 0;
+    personas.forEach(function (p) { if (p.noches === nochesViaje && !cuotaCompleta) cuotaCompleta = p.costoCabana; });
+
+    var faltaGrupo = {};
+    (data.grupos || []).forEach(function (g) { if (typeof g.faltaCabana === "number") faltaGrupo[g.nombre] = g.faltaCabana; });
+    var orden = [], porGrupo = {};
+    personas.forEach(function (p) {
+      if (!porGrupo[p.grupo]) { porGrupo[p.grupo] = []; orden.push(p.grupo); }
+      porGrupo[p.grupo].push(p);
+    });
+
+    var faltaTotal = 0;
+    var bloques = orden.map(function (grupo) {
+      // El principal va primero; el resto en el orden de la hoja.
+      var gente = porGrupo[grupo].slice().sort(function (a, b) { return (b.esPrincipal ? 1 : 0) - (a.esPrincipal ? 1 : 0); });
+      // El total del grupo sale del API (sin redondeos acumulados); si no viene, se suma por persona.
+      var falta = faltaGrupo.hasOwnProperty(grupo) ? faltaGrupo[grupo]
+        : gente.reduce(function (s, p) { return s + (p.faltaCabana || 0); }, 0);
+      faltaTotal += falta;
+
+      var aportes = {}, nombres = [], abonado = 0;
+      abonos.forEach(function (a) {
+        if (a.grupo !== grupo || !a.valor) return;
+        var n = firstName(a.nombre);
+        if (!(n in aportes)) { aportes[n] = 0; nombres.push(n); }
+        aportes[n] += a.valor;
+        abonado += a.valor;
+      });
+      var lineaAbono = abonado
+        ? "(abonó " + fmt(abonado) + ": " + (nombres.length === 1 ? nombres[0]
+            : nombres.map(function (n) { return n + " " + fmt(aportes[n]); }).join(" + ")) + ")"
+        : "(sin abonos todavía)";
+
+      var alDia = falta < 1;
+      var lineas = ["*" + groupTitle(grupo) + " · " + (alDia ? "✅ al día" : "falta " + fmt(falta)) + "*", lineaAbono];
+      if (!alDia) {
+        gente.forEach(function (p) {
+          var nombre = firstName(p.nombre) + (p.noches !== nochesViaje ? " (" + p.noches + " noches)" : "");
+          lineas.push("• " + nombre + ": " + (p.faltaCabana < 1 ? "✅ al día" : fmt(p.faltaCabana)));
+        });
+      }
+      return lineas.join("\n");
+    });
+
+    // Sin abonos de más, lo que falta es costo − abonado exacto; con abonos de más (que no pasan
+    // entre familias) manda la suma por grupo. Así no se cuela el redondeo de $1 por grupo.
+    var abonadoTotal = (data.totales || {}).abonado || 0;
+    faltaTotal = Math.max(faltaTotal, (cab.costoTotal || 0) - abonadoTotal);
+
+    var cabecera = [
+      "🏖️ *Coveñas 2026–27 · Lo que falta de la cabaña*",
+      "Cabaña: " + fmt(cab.costoTotal || 0) + (cab.costoPorNoche ? " (" + nochesViaje + " noches a " + fmt(cab.costoPorNoche) + ")" : ""),
+      "Abonado: " + fmt(abonadoTotal) + " · *Falta: " + fmt(faltaTotal) + "*",
+      cuotaCompleta ? "Cuota por persona (" + nochesViaje + " noches): " + fmt(cuotaCompleta) : ""
+    ].filter(Boolean).join("\n");
+
+    var pie = "ℹ️ Los abonos se hicieron por familia: cubren primero al principal y lo que sobra pasa al siguiente.\n" +
+      "Detalle: " + location.origin + "/cuentas.html";
+
+    return [cabecera].concat(bloques, [pie]).join("\n\n");
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error("copy failed"));
+    });
+  }
+
+  function wireShareButton(data) {
+    var btn = document.getElementById("share-whatsapp");
+    if (!btn) return;
+    var label = btn.textContent;
+    btn.disabled = false;
+    btn.onclick = function () {
+      var text = buildWhatsappText(data);
+      // En el celular abre el menú de compartir (WhatsApp directo); en el computador, copia.
+      if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        navigator.share({ text: text }).catch(function () {});
+        return;
+      }
+      copyText(text).then(function () {
+        btn.textContent = "✓ Copiado, pégalo en WhatsApp";
+      }, function () {
+        btn.textContent = "No se pudo copiar";
+      }).then(function () {
+        setTimeout(function () { btn.textContent = label; }, 2500);
+      });
+    };
+  }
+
   // ---------------- Assemble ----------------
   function render(data) {
     document.getElementById("dates-line").innerHTML =
@@ -464,6 +577,7 @@
 
     renderGroups(data.grupos || []);
     renderPersonas(data.personas || []);
+    wireShareButton(data);
 
     renderLedger("resumen-gastos", (data.ultimosGastos || []).slice(0, 5),
       "Aún no se han registrado gastos. Se van sumando aquí a medida que se registran en la hoja.",
