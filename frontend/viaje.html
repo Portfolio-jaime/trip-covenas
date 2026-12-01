@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día de viaje · Coveñas 2026–27</title>
+<meta name="theme-color" content="#0E5C63">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="viaje.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">🌊</span> Coveñas 2026–27</a>
+    <nav aria-label="Principal">
+      <a href="index.html">Inicio</a>
+      <a href="cuentas.html">Cuentas</a>
+      <a href="tesla.html">Ruta Tesla</a>
+      <a href="viaje.html" aria-current="page">Día de viaje</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">29 de diciembre · ida · 4 de enero · regreso</p>
+    <h1 class="trip-title">Día de viaje</h1>
+    <p class="dates" id="ruta-linea">Medellín → Coveñas · cargando ruta…</p>
+  </div>
+</div>
+
+<div class="wrap" id="main">
+
+  <!-- ---------- Mi carro ---------- -->
+  <section class="block v-config" aria-labelledby="h-carro">
+    <div class="section-head"><h2 id="h-carro">Mi carro</h2>
+      <p class="section-note" id="offline-note">Funciona sin señal después de abrirla una vez</p></div>
+    <div class="v-row">
+      <label class="v-field">Nombre para los mensajes
+        <input id="cfg-nombre" type="text" maxlength="30" placeholder="Ej.: Carro de Andrés" autocomplete="off">
+      </label>
+      <div class="v-field" role="group" aria-label="Tipo de carro">Tipo
+        <div class="chips" id="cfg-tipo">
+          <button type="button" class="chip" data-v="tesla">⚡ Tesla</button>
+          <button type="button" class="chip" data-v="gasolina">⛽ Gasolina</button>
+        </div>
+      </div>
+      <div class="v-field" role="group" aria-label="Sentido">Sentido
+        <div class="chips" id="cfg-sentido">
+          <button type="button" class="chip" data-v="ida">Ida → Coveñas</button>
+          <button type="button" class="chip" data-v="regreso">Regreso → Medellín</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Dónde vamos ---------- -->
+  <section class="block" aria-labelledby="h-donde">
+    <div class="section-head"><h2 id="h-donde">Dónde vamos</h2>
+      <button type="button" class="share-btn" id="gps-btn">📍 Usar mi ubicación</button></div>
+    <div class="b-card v-pos">
+      <div class="v-pos-top">
+        <div><span class="v-big" id="pos-km">—</span> <span class="v-unit">km recorridos</span></div>
+        <div class="v-right"><span class="v-big" id="pos-falta">—</span> <span class="v-unit">km faltan</span></div>
+      </div>
+      <div class="b-bar"><div class="b-bar-fill" id="pos-bar" style="width:0%"></div></div>
+      <p class="section-note v-pos-meta" id="pos-meta">Activa la ubicación o elige dónde van:</p>
+      <label class="v-field v-manual">Sin GPS, elegir punto
+        <select id="pos-manual"></select>
+      </label>
+    </div>
+  </section>
+
+  <!-- ---------- Alertas ---------- -->
+  <section class="block" aria-labelledby="h-alertas">
+    <div class="section-head"><h2 id="h-alertas">Alertas</h2></div>
+    <div id="alertas" class="v-alertas" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ---------- Avisar al grupo ---------- -->
+  <section class="block" aria-labelledby="h-avisar">
+    <div class="section-head"><h2 id="h-avisar">Avisar al grupo</h2>
+      <p class="section-note">Abre WhatsApp con el mensaje listo; eliges el grupo y envías</p></div>
+    <div class="v-avisos-grid" id="avisar"></div>
+    <details class="v-tips">
+      <summary>Ubicación en vivo y llamadas</summary>
+      <ul>
+        <li><b>Ubicación en tiempo real:</b> en el grupo de WhatsApp, 📎 → Ubicación → <i>Compartir ubicación en tiempo real</i> (8 horas). Así todos ven dónde va cada carro.</li>
+        <li><b>Hablar:</b> llamada de voz del grupo de WhatsApp. Quien no maneja la contesta; el conductor no toca el celular.</li>
+        <li><b>Sin señal</b> (tramos de Remedios–Segovia y en Fátima): los mensajes quedan en cola y salen al recuperar señal. Esta página sigue funcionando.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ---------- Próximas paradas ---------- -->
+  <section class="block" aria-labelledby="h-paradas">
+    <div class="section-head"><h2 id="h-paradas">Próximas paradas</h2></div>
+    <div class="chips v-filtros" id="filtros" role="group" aria-label="Filtrar paradas">
+      <button type="button" class="chip" data-t="gasolina">⛽ Gasolina</button>
+      <button type="button" class="chip" data-t="carga">⚡ Carga</button>
+      <button type="button" class="chip" data-t="comida">🍽 Comida</button>
+      <button type="button" class="chip" data-t="peaje">🚧 Peajes</button>
+    </div>
+    <div class="ledger" id="paradas"></div>
+  </section>
+
+  <!-- ---------- Ruta completa ---------- -->
+  <section class="block" aria-labelledby="h-ruta">
+    <div class="section-head"><h2 id="h-ruta">La ruta completa</h2>
+      <p class="section-note">Pueblos, cargadores confirmados y tramos largos sin gasolina</p></div>
+    <ol class="v-timeline" id="timeline"></ol>
+  </section>
+
+  <footer id="fuente"></footer>
+</div>
+
+<script src="tesla-data.js"></script>
+<script src="viaje-data.js"></script>
+<script src="viaje.js"></script>
+</body>
+</html>
