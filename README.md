@@ -1,7 +1,8 @@
 # Coveñas 2026–27
 
 Sitio del viaje familiar a Coveñas (Sucre, Colombia): **cuentas claras por persona**, un
-**planeador de ruta en Tesla** con simulador y asistente de IA, y todo con datos en vivo.
+**planeador de ruta en Tesla** con simulador y asistente de IA, una página para el **día de viaje**
+en la carretera, y todo con datos en vivo.
 
 ![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-Lambda%20%C2%B7%20CloudFront%20%C2%B7%20S3-FF9900?logo=amazonaws&logoColor=white)
@@ -17,6 +18,7 @@ Sitio del viaje familiar a Coveñas (Sucre, Colombia): **cuentas claras por pers
 | [`/`](https://covenas.taxopsapp.com/) | Inicio: cuenta regresiva, estado del recaudo y accesos |
 | [`/cuentas.html`](https://covenas.taxopsapp.com/cuentas.html) | Balance por grupo y persona, gastos, abonos y cuánto falta de la cabaña |
 | [`/tesla.html`](https://covenas.taxopsapp.com/tesla.html) | Simulador de ruta, plan B si falla un cargador, asistente con IA |
+| [`/viaje.html`](https://covenas.taxopsapp.com/viaje.html) | Día de viaje: dónde van, alertas de gasolina y carga, paradas, avisos al grupo de WhatsApp; funciona sin señal |
 
 ---
 
@@ -30,12 +32,26 @@ Sitio del viaje familiar a Coveñas (Sucre, Colombia): **cuentas claras por pers
   los demás, así se ve cuánto debe cada uno. Se calcula en la hoja
   ([`docs/cuotas-por-persona.md`](docs/cuotas-por-persona.md)).
 - Los gastos variables se registran en la hoja y se reparten entre quienes participan.
+- **Copiar para WhatsApp**: un botón arma el resumen de lo que falta por familia y por persona,
+  listo para pegar en el grupo (en el celular abre el menú de compartir).
+- **Revisar en la hoja**: la página avisa de posibles errores de digitación (fechas en el futuro,
+  abonos sin fecha, nombres que no están en Personas, controles de Cuotas distintos de 0).
 
 **Ruta Tesla (Medellín ⇄ Coveñas, Model Y RWD)**
 - Simula dónde cargar, cuánto tardas y con cuánta batería llegas, ida y regreso.
 - Compara escenarios y muestra qué pasa **si falla cada cargador** (Fátima es el punto crítico).
 - Un asistente con IA, con búsqueda web, responde dudas y propone planes que el simulador corre.
 - Se apoya en reportes reales de otros conductores, no solo en estimaciones de ficha técnica.
+
+**Día de viaje (para el celular en la carretera)**
+- Con el GPS (o eligiendo el punto a mano) muestra km recorridos, km que faltan, entre qué pueblos
+  van y la llegada aproximada. Sirve de ida y de regreso.
+- Alertas según el carro: tramos largos sin gasolina, próximo cargador confirmado para el Tesla,
+  peajes cerca. Vibra cuando aparece una alerta roja.
+- Próximas paradas (gasolina, carga, comida, peajes) con botón para ir en Google Maps.
+- Botones que abren WhatsApp con el mensaje listo: salimos, dónde vamos (con ubicación), paramos,
+  ¿comemos?, problema, llegamos. Ubicación en vivo y llamadas: las del grupo de WhatsApp.
+- **Funciona sin señal** si se abrió una vez antes de salir (service worker).
 
 ## Arquitectura
 
@@ -78,13 +94,19 @@ de mover los datos fuera de Sheets) está en [`docs/ARQUITECTURA.md`](docs/ARQUI
 │   ├── site.css            # estilos compartidos (claro/oscuro)
 │   ├── tesla.css           # estilos de la página Tesla
 │   ├── tesla.js            # motor del simulador, UI y chat
-│   ├── tesla-data.js       # datos y supuestos de la ruta
+│   ├── tesla-data.js       # datos y supuestos de la ruta Tesla
+│   ├── viaje.html          # día de viaje
+│   ├── viaje.css, viaje.js # estilos y lógica del día de viaje
+│   ├── viaje-data.js       # ruta y paradas (generado por scripts/construir-datos-viaje.py)
+│   ├── sw.js               # guarda el día de viaje para usarlo sin señal
 │   └── config.js           # URL del API
 ├── lambda/
-│   ├── handler.py          # GET /api/summary: lee la hoja y calcula balances
+│   ├── handler.py          # GET /api/summary: lee la hoja, calcula balances y avisos
 │   ├── chat.py             # POST /api/chat: asistente con Groq
-├── infra/                  # Terraform (S3, CloudFront, Lambdas, API, IAM, OIDC)
 │   └── tests/              # pruebas (python3 -m unittest discover -s lambda/tests)
+├── scripts/
+│   └── construir-datos-viaje.py  # regenera frontend/viaje-data.js (OSRM + OpenStreetMap)
+├── infra/                  # Terraform (S3, CloudFront, Lambdas, API, IAM, OIDC)
 ├── docs/
 │   ├── ARQUITECTURA.md     # diagramas y decisiones
 │   ├── cuotas-por-persona.md
@@ -112,7 +134,16 @@ GitHub correctos) y Python 3 con `pip`.
    Sin esta clave el chat responde 503 y el resto del sitio funciona normal.
 3. **Desplegar.** Abre un PR: el plan corre solo. Al mergear a `main`, `terraform apply` espera la
    aprobación en el entorno `production`. A mano: [`infra/README.md`](infra/README.md).
-4. **Invalidar la caché** de CloudFront si cambiaste una página que ya existía.
+4. **Invalidar la caché** de CloudFront si cambiaste una página que ya existía:
+
+   ```bash
+   aws cloudfront create-invalidation --profile ai-platform \
+     --distribution-id E1WUSE93CI7IOX --paths "/*"
+   ```
+
+5. **Datos del día de viaje** (opcional, solo si cambia la ruta o se quieren paradas más recientes):
+   `python3 scripts/construir-datos-viaje.py`. Usa solo la librería estándar y consulta OSRM y
+   OpenStreetMap una vez; el resultado queda versionado para que la página funcione sin señal.
 
 ## Datos y privacidad
 
@@ -121,11 +152,18 @@ GitHub correctos) y Python 3 con `pip`.
 - Los chats de WhatsApp usados para calibrar el simulador **no se versionan** (ver `.gitignore`):
   contienen datos de terceros. El simulador solo guarda los reportes ya anonimizados en
   `frontend/tesla-data.js`.
+- Las paradas del día de viaje vienen de **OpenStreetMap** (© colaboradores, licencia ODbL): pueden
+  faltar estaciones o restaurantes en tramos rurales, y la página lo advierte. Los cargadores del
+  Tesla se cruzan con los reportes de conductores de `tesla-data.js`.
 - Hay una propuesta para sacar los datos de Sheets y Drive hacia DynamoDB:
   [`docs/ARQUITECTURA.md` §9](docs/ARQUITECTURA.md#9-decisión-pendiente-dónde-viven-los-datos).
 
 ## Pendientes
 
+- **Asistente para las cuentas** ("¿cuánto debe Grupo Sandra?") con los datos en vivo, reusando el
+  del Tesla.
+- **Registrar abonos y gastos desde el celular** y que se escriban en la hoja (diseño en
+  [`docs/ARQUITECTURA.md` §9](docs/ARQUITECTURA.md#9-decisión-pendiente-dónde-viven-los-datos)).
 - **Mover las cuentas fuera de Google Sheets/Drive** (propuesta: DynamoDB con formularios y PIN
   familiar). Decidido dejarlo para después; el diseño y los pasos están en
   [`docs/ARQUITECTURA.md` §9](docs/ARQUITECTURA.md#9-decisión-pendiente-dónde-viven-los-datos).

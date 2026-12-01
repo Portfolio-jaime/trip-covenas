@@ -21,7 +21,7 @@ Documento de referencia de cómo está armado el sitio, por qué, y qué sigue. 
 
 ## 1. Visión general
 
-Un sitio estático multipágina (landing, cuentas y ruta Tesla) servido desde CloudFront, con dos
+Un sitio estático multipágina (landing, cuentas, ruta Tesla y día de viaje) servido desde CloudFront, con dos
 funciones Lambda detrás de un API Gateway: una lee las cuentas de Google Sheets y otra conecta el
 asistente de la ruta con Groq. Todo se despliega con Terraform en la cuenta AWS `ai-platform`.
 
@@ -79,9 +79,11 @@ flowchart TD
     Home["index.html<br/>Inicio"]
     Cuentas["cuentas.html<br/>Cuentas del viaje"]
     Tesla["tesla.html<br/>Ruta Tesla"]
+    Viaje["viaje.html<br/>Día de viaje"]
 
     Home --> Cuentas
     Home --> Tesla
+    Home --> Viaje
     Home -->|"cuentas.html#estimado"| Est["Pestaña Estimado"]
 
     Cuentas --- T1["Resumen"]
@@ -95,6 +97,10 @@ flowchart TD
     Tesla --- S3["Cargadores"]
     Tesla --- S4["Viajes reales"]
     Tesla --- S5["Checklist"]
+
+    Viaje --- V1["Mi carro y dónde vamos"]
+    Viaje --- V2["Alertas y paradas"]
+    Viaje --- V3["Avisar al grupo"]
 ```
 
 | Archivo | Rol | Datos |
@@ -102,6 +108,8 @@ flowchart TD
 | `index.html` | Landing: cuenta regresiva, estado del recaudo, accesos | `GET /api/summary` (con respaldo si falla) |
 | `cuentas.html` | Dashboard de cuentas con pestañas enlazables | `GET /api/summary` |
 | `tesla.html` | Simulador y asistente | `tesla-data.js` local + `POST /api/chat` |
+| `viaje.html` | Día de viaje: posición, alertas, paradas y avisos al grupo | `viaje-data.js` y `tesla-data.js` locales; sin API |
+| `sw.js` | Service worker: guarda el día de viaje para usarlo sin señal | n/a |
 | `site.css` | Estilos y tokens compartidos (claro/oscuro) | n/a |
 | `config.js` | URL del API (se deriva la del chat) | n/a |
 
@@ -220,6 +228,49 @@ Decisiones clave del asistente:
 - **Modelo.** `openai/gpt-oss-120b`: es de los que soportan `browser_search` en Groq (Compound se
   retiró el 21 de septiembre de 2026).
 
+### 4.3 Día de viaje (100% en el navegador, sin servidor)
+
+Página pensada para el celular en la carretera, donde la señal se cae (Remedios–Segovia, Fátima).
+Por eso no tiene API: todo lo necesario viaja en archivos estáticos que el navegador guarda.
+
+```mermaid
+flowchart LR
+    subgraph Build["Se genera una vez (scripts/construir-datos-viaje.py)"]
+        OSRM["OSRM<br/>trazado de 552 km"]
+        OSM["OpenStreetMap<br/>gasolina, carga, peajes, comida"]
+        OSRM --> VD["viaje-data.js"]
+        OSM --> VD
+    end
+    subgraph Cel["Celular"]
+        SW["sw.js<br/>guarda la página y sus datos"]
+        GPS["GPS o punto a mano"]
+        UI["viaje.js<br/>km en ruta, alertas, paradas"]
+        VD --> UI
+        TD["tesla-data.js<br/>cargadores confirmados"] --> UI
+        GPS --> UI
+        SW -.-> UI
+    end
+    UI -->|"wa.me/?text="| WA["WhatsApp<br/>grupo del viaje"]
+```
+
+- **Posición:** el punto de la ruta más cercano al GPS da el km; si está a más de 3 km, avisa que
+  los km son aproximados. Sin GPS se elige un pueblo, cargador o peaje del listado.
+- **Alertas:** para gasolina, el próximo tramo de ≥ 45 km sin estación (calculado con los datos de
+  OpenStreetMap); para Tesla, el próximo cargador confirmado, con su estado y potencia real de
+  `tesla-data.js`; peajes a menos de 25 km. Una alerta roja nueva hace vibrar el celular.
+- **Avisos al grupo:** enlaces `wa.me` con el mensaje armado (km, lugar, ubicación). No hay
+  servidor propio de mensajería: la ubicación en vivo y las llamadas son las de WhatsApp, y si no
+  hay señal el mensaje queda en cola.
+- **Sin señal:** `sw.js` guarda `viaje.html`, `viaje.css`, `viaje.js`, `viaje-data.js`,
+  `tesla-data.js` y `site.css`. Pide primero la red y, si no responde en 4 s, usa lo guardado. No
+  toca `cuentas.html` ni el API.
+- **Límites de los datos:** OpenStreetMap no está completo en carreteras rurales (no hay
+  restaurantes entre los km 100 y 300 y varios tramos de ~78 km figuran sin gasolina aunque puedan
+  tener estaciones). La página lo dice. Los cargadores de OSM se marcan "sin confirmar"; solo los
+  de `tesla-data.js` (Popalito, Fátima, MubOn Montería) tienen estado de conductores.
+- **Regenerar los datos:** `python3 scripts/construir-datos-viaje.py` (solo librería estándar).
+  Si Overpass responde 502, reintentar.
+
 ---
 
 ## 5. Modelo de datos y lógica de negocio
@@ -273,6 +324,12 @@ Reglas (viven en `lambda/handler.py`):
    no código: `parse_cuotas()` solo lo lee y, para cada persona, `faltaCabana`, `aplicado`,
    `esPrincipal` y `saldo` salen de ahí en vez de la regla 4. `totales.cuotasDesdeHoja` indica
    cuál de las dos se usó. Detalle: [`docs/cuotas-por-persona.md`](cuotas-por-persona.md).
+7. **Avisos de datos.** `_data_warnings()` devuelve `avisos` con lo que probablemente es un error de
+   digitación; no cambia ningún cálculo y la página lo muestra en Resumen ("Revisar en la hoja"):
+   fecha de abono o gasto en el futuro, abono sin fecha, nombre de Abonos que no está en Personas,
+   persona con 0 noches y controles de `Cuotas` distintos de 0. Ojo: las filas de Abonos se leen
+   por la columna de fecha, así que un abono sin fecha **no entra** en los totales de la página
+   aunque la hoja sí lo sume; el aviso existe para que se corrija en la hoja.
 
 ---
 

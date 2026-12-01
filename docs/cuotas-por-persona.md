@@ -25,6 +25,17 @@ Personas y Abonos, y "Costo total" en `Cabaña!A5`); si algo no cuadra, se detie
 Se puede volver a ejecutar sin riesgo: reescribe las fórmulas y conserva lo que hayas marcado en la
 columna L.
 
+### Si algo sale mal
+
+- **Todas las celdas dicen `#ERROR!`** (error de análisis de fórmula): en hojas con configuración
+  regional en español, el separador de argumentos es `;`. El script lo detecta solo (prueba una
+  fórmula en `Z1` y escribe todo con el separador que acepta la hoja); si ves el error, pega la
+  versión más reciente del script y ejecútalo otra vez.
+- **"Se ha superado el tiempo máximo de ejecución":** ocurría con una versión vieja que abría una
+  ventana y esperaba un "Aceptar" en la hoja. La versión actual solo muestra un aviso pequeño.
+- **"La estructura de la hoja no es la esperada":** el script no cambió nada; copia el mensaje
+  completo, dice qué celda no coincide.
+
 ## Cómo leer la pestaña
 
 | Columna | Qué es |
