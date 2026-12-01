@@ -192,7 +192,7 @@
 .brand { display: inline-flex; align-items: center; gap: 8px; font-family: Georgia, "Iowan Old Style", serif; font-size: 17px;
   text-decoration: none; color: var(--ink); white-space: nowrap; }
 .brand-mark { font-size: 18px; }
-.site-nav nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.site-nav nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .site-nav nav::-webkit-scrollbar { display: none; }
 .site-nav nav a { text-decoration: none; color: var(--ink-soft); font-size: 14px; font-weight: 600; padding: 8px 12px;
   border-radius: 999px; white-space: nowrap; }

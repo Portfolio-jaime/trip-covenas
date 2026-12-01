@@ -1,0 +1,75 @@
+/* Día de viaje: complementa site.css. Pensado para el celular, de pie en una estación. */
+
+.v-row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+.v-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+.v-field input, .v-field select {
+  font: inherit; font-size: 15px; font-weight: 400; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 220px;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+}
+.chip[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
+.chip:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+
+.v-pos-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.v-right { text-align: right; }
+.v-big { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v-unit { font-size: 12.5px; color: var(--ink-soft); }
+.v-pos-meta { margin-top: 10px; }
+.v-manual { margin-top: 10px; }
+
+.v-alertas { display: flex; flex-direction: column; gap: 8px; }
+.v-alerta { border-radius: 12px; padding: 12px 14px; font-size: 14.5px; border-left: 4px solid; background: var(--surface); }
+.v-alerta b { display: block; margin-bottom: 2px; }
+.v-alerta.alta { border-color: var(--sunset-red); background: var(--sunset-red-bg); }
+.v-alerta.media { border-color: var(--amber); background: var(--amber-bg); }
+.v-alerta.info { border-color: var(--ocean); }
+
+.v-avisos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.v-aviso-btn {
+  font: inherit; font-size: 15px; font-weight: 600; text-align: left; padding: 14px; border-radius: 14px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); min-height: 64px;
+}
+.v-aviso-btn span { display: block; font-size: 12px; font-weight: 400; color: var(--ink-soft); margin-top: 3px; }
+.v-aviso-btn:hover { border-color: var(--ocean); }
+.v-aviso-btn:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+.v-tips { margin-top: 14px; font-size: 14px; }
+.v-tips summary { cursor: pointer; font-weight: 600; }
+.v-tips ul { padding-left: 20px; }
+.v-tips li { margin: 6px 0; }
+
+.v-filtros { margin-bottom: 12px; }
+.v-parada .ledger-main span:first-child { font-weight: 600; }
+.v-ir {
+  font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+  background: var(--brand); color: #fff; align-self: center;
+}
+.v-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+.v-badge.ok { background: var(--sea-green-bg); color: var(--sea-green); }
+.v-badge.warn { background: var(--amber-bg); color: var(--amber); }
+.v-badge.osm { background: var(--surface-2); color: var(--ink-soft); }
+
+.v-timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--line); }
+.v-timeline li { position: relative; padding: 6px 0 10px 14px; font-size: 14px; }
+.v-timeline li::before {
+  content: ""; position: absolute; left: -25px; top: 11px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--ocean);
+}
+.v-timeline li.pueblo { font-weight: 700; }
+.v-timeline li.hueco { color: var(--amber); }
+.v-timeline li.hueco::before { border-color: var(--amber); }
+.v-timeline li.carga::before { border-color: var(--sea-green); background: var(--sea-green); }
+.v-timeline li.pasado { opacity: 0.45; }
+.v-timeline .km { display: inline-block; min-width: 64px; color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 520px) {
+  .v-field input, .v-field select { min-width: 0; width: 100%; }
+  .v-row > .v-field { width: 100%; }
+}
+
+.v-parada .ledger-main { min-width: 0; overflow-wrap: anywhere; }
+.section-head { flex-wrap: wrap; }
