@@ -282,8 +282,9 @@
     var list = document.getElementById("balance-list");
     list.innerHTML = "";
     grupos.forEach(function (g) {
-      var pct = g.owed > 0 ? Math.max(0, Math.min(100, (g.paid / g.owed) * 100)) : 0;
-      var pill = balancePill(g.owed, g.paid, g.pending);
+      var puesto = g.paid + (g.pagoGastos || 0);  // abonos + gastos que pagaron de su bolsillo
+      var pct = g.owed > 0 ? Math.max(0, Math.min(100, (puesto / g.owed) * 100)) : 0;
+      var pill = balancePill(g.owed, puesto, g.pending);
       var card = document.createElement("div");
       card.className = "b-card";
       card.innerHTML =
@@ -293,7 +294,7 @@
         '</div>' +
         '<div class="b-bar-row">' +
           '<div class="b-bar"><div class="b-bar-fill" style="width:' + pct + '%"></div></div>' +
-          '<span class="b-figs"><b>' + fmt(g.paid) + '</b> / ' + fmt(g.owed) + '</span>' +
+          '<span class="b-figs"><b>' + fmt(puesto) + '</b> / ' + fmt(g.owed) + '</span>' +
         '</div>' +
         '<p class="section-note" style="margin-top:6px">' + faltaCabanaText(g.faltaCabana, g.faltaPorPersona) + '</p>';
       list.appendChild(card);
@@ -311,7 +312,7 @@
     personas.forEach(function (p) {
       // Con la pestaña "Cuotas" en la hoja, `aplicado` es lo que el abono de la
       // familia le cubre a esta persona; sin ella, se usa lo que abonó en persona.
-      var pagado = (p.aplicado !== null && p.aplicado !== undefined) ? p.aplicado : p.totalAbonado;
+      var pagado = ((p.aplicado !== null && p.aplicado !== undefined) ? p.aplicado : p.totalAbonado) + (p.pagoGastos || 0);
       var pct = p.totalACargo > 0 ? Math.max(0, Math.min(100, (pagado / p.totalACargo) * 100)) : 0;
       var pill = balancePill(p.totalACargo, pagado, false);
       var sub = p.grupo + " · " + p.noches + " noches" + (p.participaGastos ? "" : " · no participa en gastos variables");
