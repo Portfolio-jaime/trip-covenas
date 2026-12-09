@@ -489,6 +489,12 @@ def _data_warnings(
             add("fecha-futura", f"El gasto \"{que}\" por {_money_es(g['valor'])} tiene fecha "
                                 f"{d.strftime('%d/%m/%Y')}, en el futuro. ¿Año equivocado?")
 
+    for g in gastos:
+        if g["quienPago"] and _normalize(g["quienPago"]) not in nombres:
+            que = g["descripcion"] or g["categoria"] or "un gasto"
+            add("pagador-desconocido", f"El gasto \"{que}\" por {_money_es(g['valor'])} lo pagó \"{g['quienPago']}\", "
+                                       "que no coincide con ningún nombre de Personas: no se le reconoce a nadie.")
+
     for p in personas:
         if not p["noches"]:
             add("sin-noches", f"{p['nombre']} tiene 0 noches en Personas: no paga cabaña.")
@@ -528,7 +534,17 @@ def build_summary(
     total_gastos = sum(g["valor"] for g in gastos)
     total_abonado = sum(a["valor"] for a in abonos)
     gran_total = cabana["costoTotal"] + total_gastos
-    pendiente_recaudar = gran_total - total_abonado
+
+    # Un gasto pagado por alguien de la lista le cuenta a favor: puso la plata que
+    # los demás le deben. Un pagador que no está en Personas no recibe crédito
+    # (queda avisado en `_data_warnings`) y su gasto sigue contando como pendiente.
+    nombres_personas = [p["nombre"] for p in personas]
+
+    def _pago_gastos_por(nombre: str) -> float:
+        return sum(g["valor"] for g in gastos if _names_match(g["quienPago"], nombre))
+
+    gastos_pagados = sum(g["valor"] for g in gastos if any(_names_match(g["quienPago"], n) for n in nombres_personas))
+    pendiente_recaudar = gran_total - total_abonado - gastos_pagados
 
     # Variable-expense (Gastos) share: split evenly across whoever is
     # marked as participating, mirroring the workbook's Balance sheet
@@ -576,6 +592,7 @@ def build_summary(
         costo_gastos = gasto_share if p["participaGastos"] else 0.0
         total_a_cargo = costo_cabana + costo_gastos
         abonado = _abonado_por(p["nombre"])
+        pago_gastos = _pago_gastos_por(p["nombre"])
         hoja = cuotas_hoja.get(_normalize(p["nombre"]))
         aplicado = hoja["cubierto"] if hoja else None
         falta_cabana = hoja["falta"] if hoja else _falta_persona(p)
@@ -590,7 +607,8 @@ def build_summary(
                 "costoGastos": _to_money_int(costo_gastos),
                 "totalACargo": _to_money_int(total_a_cargo),
                 "totalAbonado": _to_money_int(abonado),
-                "saldo": _to_money_int((aplicado if hoja else abonado) - total_a_cargo),
+                "pagoGastos": _to_money_int(pago_gastos),
+                "saldo": _to_money_int((aplicado if hoja else abonado) + pago_gastos - total_a_cargo),
                 "aplicado": _to_money_int(aplicado) if hoja else None,
                 "esPrincipal": hoja["principal"] if hoja else None,
                 "faltaCabana": _to_money_int(falta_cabana),
@@ -624,6 +642,7 @@ def build_summary(
                 "sub": f"{_join_names_es([m['nombre'] for m in members])} · {int(noches_grupo)} noches",
                 "owed": _to_money_int(owed),
                 "paid": _to_money_int(paid),
+                "pagoGastos": _to_money_int(sum(_pago_gastos_por(n) for n in member_names)),
                 "faltaCabana": _to_money_int(falta_cabana_grupo[raw_group]),
                 "faltaPorPersona": _to_money_int(
                     falta_cabana_grupo[raw_group] / len(members)
@@ -672,6 +691,7 @@ def build_summary(
         "totales": {
             "gastos": _to_money_int(total_gastos),
             "abonado": _to_money_int(total_abonado),
+            "gastosPagados": _to_money_int(gastos_pagados),
             "granTotal": _to_money_int(gran_total),
             "pendienteRecaudar": _to_money_int(pendiente_recaudar),
             "faltaCabana": _to_money_int(sum(falta_cabana_grupo.values())),
