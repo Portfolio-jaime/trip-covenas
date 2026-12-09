@@ -332,7 +332,7 @@ def parse_personas(values: list[list[Any]]) -> list[dict]:
 
 def parse_cuotas(values: list[list[Any]]) -> dict[str, dict]:
     """The `Cuotas` tab computes, in the sheet itself, how much of each family's
-    abonos covers each person (principal first, then the next one, and so on).
+    abonos covers each person (whoever paid first, leftovers to the family).
     The sheet is the source of truth for that rule, so when the tab exists the
     dashboard shows its numbers instead of recomputing a different split.
 

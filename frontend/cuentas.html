@@ -533,7 +533,7 @@
       cuotaCompleta ? "Cuota por persona (" + nochesViaje + " noches): " + fmt(cuotaCompleta) : ""
     ].filter(Boolean).join("\n");
 
-    var pie = "ℹ️ Los abonos se hicieron por familia: cubren primero al principal y lo que sobra pasa al siguiente.\n" +
+    var pie = "ℹ️ Cada abono cubre primero a quien lo pagó; lo que sobra pasa a su familia.\n" +
       "Detalle: " + location.origin + "/cuentas.html";
 
     return [cabecera].concat(bloques, [pie]).join("\n\n");
