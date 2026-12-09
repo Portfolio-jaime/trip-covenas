@@ -357,6 +357,88 @@
     if (l) l.textContent = "A " + destino();
   }
 
+  // ---------------- Copiloto de batería ----------------
+  var LECTURA_VIGENTE_KM = 20; // más allá, la lectura escrita ya no sirve para opinar
+  var lectura = null;          // { soc, km, sentido }
+
+  function pct(n) { return Math.max(0, Math.round(n)) + "%"; }
+
+  function pintarCopiloto() {
+    $("copiloto").hidden = S.tipo !== "tesla";
+    if (S.tipo !== "tesla" || !window.COPILOTO) return;
+    var salida = $("cop-salida");
+    function caja(n, t, d) { return '<div class="v-alerta ' + n + '"><b>' + esc(t) + "</b>" + esc(d) + "</div>"; }
+    if (S.kmIda == null) {
+      salida.innerHTML = caja("info", "Falta la posición", "Activa la ubicación o elige el punto en \"Dónde vamos\".");
+      return;
+    }
+    // La lectura se evalúa donde se escribió, no donde va el carro ahora: si no,
+    // el mismo número parecería cada vez mejor al avanzar.
+    var vigente = lectura && lectura.sentido === S.sentido && Math.abs(S.kmIda - lectura.km) <= LECTURA_VIGENTE_KM;
+    if (lectura && !vigente) { lectura = null; $("cop-soc").value = ""; }
+    var r = window.COPILOTO.evaluar({ sentido: S.sentido, kmIda: lectura ? lectura.km : S.kmIda, soc: lectura ? lectura.soc : "" });
+    var out = "";
+    if (S.lejosM > GPS_LEJOS_M) out += caja("media", "Posición poco confiable", "Estás lejos de la ruta; el cálculo puede estar mal.");
+    if (r.aqui) {
+      out += caja("info", "En " + r.aqui.nombre + ": carga a " + r.aqui.cargarA + "%",
+        r.aqui.id === "fatima" && S.sentido === "ida" ? "Mínimo 37% si está fallando; 60% si carga bien y no hay afán." : "Según tu plan.");
+    }
+    if (r.error) out += caja("media", "Revisa el número", r.error);
+    if (!r.proximo) {
+      out += caja("info", "Ya no quedan tramos", "Estás en " + destino() + ".");
+    } else if (!r.nivel) {
+      out += caja("info", "Aquí deberías tener unos " + pct(r.esperado),
+        "Con el plan llegas a " + r.proximo.nombre + " con " + pct(r.proximo.llegadaPlan) + ". Escribe lo que marca el carro.");
+    } else {
+      var fin = r.proximo.nombre + " con " + pct(r.proximo.llegada) + " (plan: " + pct(r.proximo.llegadaPlan) + ")";
+      var sale = r.aqui ? " Es si sales ya con ese %." : "";
+      if (r.nivel === "bien") out += caja("info v-bien", "Vas bien", "Llegas a " + fin + "." + sale);
+      else if (r.nivel === "despacio") out += caja("media", "Baja a 80 km/h", "Llegarías a " + fin + "." + sale);
+      else out += caja("alta", "No llegas con margen", "Llegarías a " + fin + ". Carga antes o baja mucho la velocidad." + sale);
+    }
+    salida.innerHTML = out;
+  }
+
+  function initCopiloto() {
+    $("cop-soc").addEventListener("input", function (e) {
+      lectura = S.kmIda == null ? null : { soc: e.target.value, km: S.kmIda, sentido: S.sentido };
+      pintarCopiloto();
+    });
+  }
+
+  // ---------------- Antes de salir ----------------
+  var LISTA = [
+    { k: "grupo", tesla: true, t: "El 28: preguntar en el grupo si Popalito y Fátima funcionan" },
+    { k: "mubon", tesla: true, t: "Confirmar el horario de MubOn La Castellana (al regreso se llega hacia las 6 a. m.)" },
+    { k: "hotel", tesla: true, t: "Llamar al Botánico Hotel y Spa (Caucasia): respaldo con toma de 220 V" },
+    { k: "apps", tesla: true, t: "Apps de Terpel y MubOn instaladas y con la cuenta lista" },
+    { k: "adaptadores", tesla: true, t: "Adaptador CCS1/CCS2 y cargador portátil para 220 V" },
+    { k: "toma", tesla: true, t: "Preguntar si la cabaña tiene toma para cargar" },
+    { k: "tanque", tesla: false, t: "Tanquear lleno antes de salir" },
+    { k: "pagina", t: "Abrir esta página con señal para que quede guardada" },
+    { k: "efectivo", t: "Efectivo para peajes" },
+    { k: "docs", t: "Documentos del carro y de cada persona" }
+  ];
+  var hechos = {};
+  try { hechos = JSON.parse(localStorage.getItem("viaje-lista") || "{}") || {}; } catch (e) { hechos = {}; }
+
+  function pintarLista() {
+    var items = LISTA.filter(function (i) { return i.tesla === undefined || i.tesla === (S.tipo === "tesla"); });
+    $("lista").innerHTML = items.map(function (i) {
+      return '<li><label><input type="checkbox" data-k="' + i.k + '"' + (hechos[i.k] ? " checked" : "") + "> <span>" + esc(i.t) + "</span></label></li>";
+    }).join("");
+    $("lista-avance").textContent = items.filter(function (i) { return hechos[i.k]; }).length + " de " + items.length + " listos";
+  }
+
+  function initLista() {
+    $("lista").addEventListener("change", function (e) {
+      var k = e.target.getAttribute("data-k"); if (!k) return;
+      hechos[k] = e.target.checked;
+      try { localStorage.setItem("viaje-lista", JSON.stringify(hechos)); } catch (err) { /* modo privado */ }
+      pintarLista();
+    });
+  }
+
   // ---------------- Todo ----------------
   function todo() {
     pintarChips("cfg-tipo", S.tipo, "data-v");
@@ -365,6 +447,8 @@
     $("ruta-linea").textContent = origen() + " → " + destino() + " · " + km1(total) + " km · ~" +
       Math.round(total / KMH) + " h de manejo sin contar paradas";
     pintarPosicion();
+    pintarCopiloto();
+    pintarLista();
     pintarAlertas();
     pintarAvisar();
     pintarParadas();
@@ -373,6 +457,8 @@
 
   initConfig();
   initAvisar();
+  initCopiloto();
+  initLista();
   $("gps-btn").addEventListener("click", function () { if (watchId == null) iniciarGps(); });
   $("fuente").textContent = D.fuente + " Datos del " + D.generado + ". Cargadores confirmados: reportes de conductores (página Ruta Tesla).";
   todo();

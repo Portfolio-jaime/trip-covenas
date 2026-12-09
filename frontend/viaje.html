@@ -73,6 +73,18 @@
     </div>
   </section>
 
+  <!-- ---------- Copiloto de batería (solo Tesla) ---------- -->
+  <section class="block" id="copiloto" aria-labelledby="h-copiloto" hidden>
+    <div class="section-head"><h2 id="h-copiloto">Batería</h2>
+      <p class="section-note">Según "Mi plan" · estimado: la pantalla del Tesla manda</p></div>
+    <div class="b-card">
+      <label class="v-field">¿Cuánto marca el carro? (%)
+        <input id="cop-soc" type="text" inputmode="decimal" maxlength="5" placeholder="Ej.: 62" autocomplete="off">
+      </label>
+      <div id="cop-salida" class="v-alertas v-cop" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
   <!-- ---------- Alertas ---------- -->
   <section class="block" aria-labelledby="h-alertas">
     <div class="section-head"><h2 id="h-alertas">Alertas</h2></div>
@@ -113,11 +125,28 @@
     <ol class="v-timeline" id="timeline"></ol>
   </section>
 
+  <!-- ---------- Antes de salir ---------- -->
+  <section class="block" aria-labelledby="h-lista">
+    <div class="section-head"><h2 id="h-lista">Antes de salir</h2>
+      <p class="section-note" id="lista-avance"></p></div>
+    <ul class="v-lista" id="lista"></ul>
+  </section>
+
+  <!-- ---------- La cabaña ---------- -->
+  <section class="block" aria-labelledby="h-cabana">
+    <div class="section-head"><h2 id="h-cabana">La cabaña</h2></div>
+    <div class="b-card">
+      <p><b>Condominio Victoria Real, cabaña #2</b> · Coveñas (Sucre)<br>Entrada 29 de diciembre · salida 4 de enero · 6 noches</p>
+      <p><a class="v-ir" href="https://www.google.com/maps/search/?api=1&amp;query=Condominio+Victoria+Real+Cove%C3%B1as" target="_blank" rel="noopener">Buscar en el mapa</a></p>
+    </div>
+  </section>
+
   <footer id="fuente"></footer>
 </div>
 
 <script src="tesla-data.js"></script>
 <script src="viaje-data.js"></script>
+<script src="copiloto.js"></script>
 <script src="viaje.js"></script>
 </body>
 </html>
