@@ -1,8 +1,8 @@
 # Cuotas por persona (pestaña "Cuotas" de la hoja)
 
-Muestra cuánto debe cada persona de la cabaña. Los abonos se hicieron por familia, así que se aplican
-en cascada: primero cubren la cuota del **principal** de la familia; cuando la cubren, lo que sobra pasa
-a la siguiente persona, y así hasta agotar el abono. Lo que queda sin cubrir es lo que debe cada uno.
+Muestra cuánto debe cada persona de la cabaña. Cada abono cubre primero la cuota de **quien lo pagó**.
+Lo que le sobre pasa a su familia: al **principal** y luego a los demás en el orden de Personas. Lo que
+queda sin cubrir es lo que debe cada uno.
 
 El cálculo vive en la hoja (fórmulas), no en el código. El dashboard solo lo lee: si existe la pestaña
 "Cuotas", la vista **Personas** usa sus números y la pestaña aparece en la página junto a Personas.
@@ -41,13 +41,14 @@ columna L.
 | Columna | Qué es |
 |---|---|
 | Cuota cabaña | noches × tarifa por persona-noche |
-| Cubierto | lo que el abono de la familia alcanza a cubrirle a esta persona |
+| Cubierto | su propio abono, más lo que le llegue del sobrante de la familia |
 | Falta | cuota − cubierto |
 | Estado | "Al día" o "Debe" |
 | Abonos de la familia | suma de lo que abonó cada miembro |
 | Abonó directo | lo que esta persona registró a su nombre en Abonos |
 | Rol / Orden | "Principal" (orden 1) o "Familiar", en el orden de la pestaña Personas |
 | Principal manual | opcional, ver abajo |
+| Cubre con su propio abono | lo menor entre su cuota y lo que abonó directo |
 
 ## Cambiar el principal de una familia
 
@@ -68,6 +69,6 @@ hay varias, cuenta la primera. Si reordenas Personas, revisa esta columna.
 
 - Hasta **48 personas** (filas 13 a 60). Si Personas pasa de 48, las que sobran no aparecen y la tarifa sale mal: hay que ampliar `CUOTAS.LAST` en el script.
 - **Solo la cabaña.** Los gastos variables no entran aquí.
-- **Un principal por familia.** La cascada es dentro de cada familia; no se mueve dinero entre familias.
+- **Un principal por familia.** El sobrante se reparte solo dentro de cada familia; no se mueve dinero entre familias.
 - Una persona sin familia en Personas cuenta como su propia familia.
 - Los nombres de Abonos deben coincidir exactamente con los de Personas.

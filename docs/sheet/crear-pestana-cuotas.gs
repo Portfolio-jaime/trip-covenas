@@ -1,10 +1,9 @@
 /**
  * Crea (o refresca) la pestaña "Cuotas" en la hoja de cálculo del viaje.
  *
- * Qué calcula: los abonos se hicieron por familia, así que se aplican primero a la
- * cuota del principal de cada familia; cuando la cubre, lo que sobra pasa a la
- * siguiente persona de esa familia, y así hasta agotar el abono. Lo que quede sin
- * cubrir es lo que debe cada persona.
+ * Qué calcula: cada abono cubre primero la cuota de quien lo pagó. Lo que le sobre
+ * pasa a su familia: al principal y luego a los demás en el orden de Personas.
+ * Lo que quede sin cubrir es lo que debe cada persona.
  *
  * Cómo usarlo (una sola vez): en la hoja, Extensiones > Apps Script, pegar este
  * archivo completo, guardar y ejecutar `crearPestanaCuotas`. Google pedirá permiso
@@ -36,8 +35,8 @@ function crearPestanaCuotas() {
   // --- Título y explicación ---
   sh.getRange('A1').setValue('💰 CUOTAS POR PERSONA · lo que debe cada uno');
   sh.getRange('A2').setValue(
-    'Los abonos se hicieron por familia. Se aplican primero a la cuota del principal; cuando la cubre, ' +
-    'el resto pasa a la siguiente persona de la familia. Principal = la primera persona de la familia en ' +
+    'Cada abono cubre primero la cuota de quien lo pagó. Lo que sobra pasa a su familia: primero al ' +
+    'principal y luego a los demás. Principal = la primera persona de la familia en ' +
     'la pestaña Personas, o la que marques con una X en la columna L. Solo cuenta la cabaña; los gastos variables no entran aquí.');
 
   // --- Resumen y controles (filas 4 a 11) ---
@@ -59,9 +58,10 @@ function crearPestanaCuotas() {
   sh.getRange(4, 2, resumen.length, 1).setFormulas(resumen.map(function (r) { return [conSeparador_(r[1], sep)]; }));
 
   // --- Encabezados (fila 12) ---
-  sh.getRange(F - 1, 1, 1, 12).setValues([[
+  sh.getRange(F - 1, 1, 1, 13).setValues([[
     'Nombre', 'Familia', 'Cuota cabaña', 'Cubierto', 'Falta', 'Estado',
-    'Noches', 'Abonos de la familia', 'Abonó directo', 'Rol', 'Orden', 'Principal manual (opcional)'
+    'Noches', 'Abonos de la familia', 'Abonó directo', 'Rol', 'Orden', 'Principal manual (opcional)',
+    'Cubre con su propio abono'
   ]]);
 
   // --- Una fila por persona (columnas A a K; la L es manual y no se toca) ---
@@ -70,6 +70,12 @@ function crearPestanaCuotas() {
     filas.push(formulasFila_(r).map(function (f) { return conSeparador_(f, sep); }));
   }
   sh.getRange(F, 1, n, 11).setFormulas(filas);
+  var propios = [];
+  for (var q = F; q <= L; q++) {
+    // M Lo que cada quien cubre con su propio abono (hasta el tope de su cuota)
+    propios.push([conSeparador_('=IF(A' + q + '="","",MIN(C' + q + ',I' + q + '))', sep)]);
+  }
+  sh.getRange(F, 13, n, 1).setFormulas(propios);
 
   darFormato_(sh);
 
@@ -131,9 +137,12 @@ function formulasFila_(r) {
     '=IF(' + vacia + ',"",IF(' + P + 'B' + p + '="",A' + r + ',' + P + 'B' + p + '))',
     // C Cuota de la cabaña = noches x tarifa por persona-noche
     '=IF(' + vacia + ',"",IF(SUM($G$' + F + ':$G$' + L + ')=0,0,G' + r + '*\'Cabaña\'!$B$5/SUM($G$' + F + ':$G$' + L + ')))',
-    // D Cubierto: lo que alcanza del abono de la familia después de cubrir a quienes van antes
-    '=IF(' + vacia + ',"",MAX(0,MIN(C' + r + ',H' + r + '-SUMIFS($C$' + F + ':$C$' + L + ',' + B + ',B' + r +
-      ',$K$' + F + ':$K$' + L + ',"<"&K' + r + '))))',
+    // D Cubierto: lo propio (M) más lo que alcance del sobrante de la familia
+    //   después de completar a quienes van antes en el orden
+    '=IF(' + vacia + ',"",M' + r + '+MAX(0,MIN(C' + r + '-M' + r + ',' +
+      'H' + r + '-SUMIF(' + B + ',B' + r + ',$M$' + F + ':$M$' + L + ')' +
+      '-(SUMIFS($C$' + F + ':$C$' + L + ',' + B + ',B' + r + ',$K$' + F + ':$K$' + L + ',"<"&K' + r + ')' +
+      '-SUMIFS($M$' + F + ':$M$' + L + ',' + B + ',B' + r + ',$K$' + F + ':$K$' + L + ',"<"&K' + r + ')))))',
     // E Falta
     '=IF(' + vacia + ',"",MAX(0,C' + r + '-D' + r + '))',
     // F Estado
@@ -197,7 +206,7 @@ function darFormato_(sh) {
   sh.getRange('B8').setNumberFormat('0');
   sh.getRange('B9:B11').setNumberFormat('#,##0');
 
-  var enc = sh.getRange(F - 1, 1, 1, 12);
+  var enc = sh.getRange(F - 1, 1, 1, 13);
   enc.setFontWeight('bold').setBackground('#0E5C63').setFontColor('#FFFFFF').setWrap(true);
   sh.getRange(F - 1, 12).setNote(
     'Opcional. Escribe una X en la persona que debe ser la principal de su familia (solo una por familia). ' +
@@ -208,6 +217,7 @@ function darFormato_(sh) {
   sh.getRange(F, 7, L - F + 1, 1).setNumberFormat('0.##');    // G noches
   sh.getRange(F, 8, L - F + 1, 2).setNumberFormat('#,##0');   // H, I
   sh.getRange(F, 12, L - F + 1, 1).setBackground('#FBF1E1');  // L: celda de entrada manual
+  sh.getRange(F, 13, L - F + 1, 1).setNumberFormat('#,##0');  // M
 
   var rango = sh.getRange(F, 6, L - F + 1, 1);                // F Estado
   sh.setConditionalFormatRules([
@@ -217,6 +227,6 @@ function darFormato_(sh) {
       .setBackground('#E4F4EC').setFontColor('#2F9C6B').setRanges([rango]).build()
   ]);
 
-  var anchos = [190, 110, 110, 110, 110, 80, 70, 130, 110, 90, 70, 170];
+  var anchos = [190, 110, 110, 110, 110, 80, 70, 130, 110, 90, 70, 170, 150];
   anchos.forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
 }

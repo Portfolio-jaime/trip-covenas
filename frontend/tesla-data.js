@@ -6,7 +6,7 @@
 // distancias por carretera de rome2rio. Todo lo que no esté confirmado por
 // conductores está marcado como "hipotesis" o "sin verificar".
 //
-// Los consumos (Wh/km) están calibrados contra los reportes (actualizado 2026-11-25):
+// Los consumos (Wh/km) están calibrados contra los reportes (actualizado 2026-12-08):
 //   Popalito 100% → Fátima: gastó 53–75% (la mayoría 65–70%) → 140 Wh/km, llega ≈ 29% en estilo Normal.
 //   Popalito 100% → Montería (RWD, suave): llegó con 14–15% → coincide con estilo "Eco".
 //   Fátima 100% → Popalito (regreso): llegó con 4–36% según velocidad (64–96% gastado) → factor de subida 1,15.
@@ -112,7 +112,11 @@ window.TESLA_DATA = {
 
   // Escenarios predefinidos. stops: { nodo: { charge: true, target: %, charger?: id } }
   presets: [
-    { id: "A", label: "A · Tu plan: Popalito → Fátima → Coveñas", dir: "ida", route: "monteria", startSoc: 97, style: "normal",
+    { id: "IDA", label: "★ Mi plan · ida (29 dic, 4:30)", dir: "ida", route: "monteria", startSoc: 97, style: "normal",
+      stops: { popalito: { target: 100 }, fatima: { target: 45 }, monteria: { target: 100, charger: "castellana" } } },
+    { id: "VUELTA", label: "★ Mi plan · regreso (≤ 90 km/h)", dir: "regreso", route: "monteria", startSoc: 70, style: "eco",
+      stops: { monteria: { target: 100, charger: "castellana" }, fatima: { target: 100 }, popalito: { target: 35 } } },
+    { id: "A", label: "A · Fátima largo (90%) y directo a Coveñas", dir: "ida", route: "monteria", startSoc: 97, style: "normal",
       stops: { popalito: { target: 100 }, fatima: { target: 90 } } },
     { id: "B", label: "B · Fátima corto + MubOn rápido en Montería", dir: "ida", route: "monteria", startSoc: 97, style: "normal",
       stops: { popalito: { target: 100 }, fatima: { target: 70 }, monteria: { target: 85, charger: "castellana" } } },
@@ -132,6 +136,8 @@ window.TESLA_DATA = {
 
   // Reportes reales de los grupos, sin nombres. SoC = % de batería.
   reports: [
+    { date: "4/dic", car: "RWD (probable)", route: "Medellín → Cartagena (por Sincelejo)",
+      text: "Popalito a las 5:40, cargó a 100% y, manejando muy duro, llegó a Fátima con 25%. Fátima cargaba a la mitad de los 40 kW, con mala señal y varias desconexiones: salió con 60% hacia el mediodía. En Doilgas (Sincelejo) cargó rápido a 99% y llegó a Cartagena con 35% a las 7 p. m." },
     { date: "22–23/nov", car: "AWD", route: "Medellín ⇄ Rincón del Mar (Coveñas)",
       text: "Ida: cargó en Fátima a 80% y llegó con ~30%. Regreso, más cauto: salió de Rincón al 100%, cargó a 100% en MubOn Montería (60 kW) y a 100% en Fátima, llegó a Popalito con 10% y le puso 10% más. Fue a 130–140 km/h. Dice que a 80–90 km/h se llega a Medellín desde Montería. En Rincón cargó a 220 V en la casa de unos amigos (enchufe del fogón)." },
     { date: "5/ago", car: "—", route: "Cartagena ⇄ Medellín (ida y vuelta)",
@@ -172,6 +178,7 @@ window.TESLA_DATA = {
 
   // Puntos para investigar. Nada de esto está confirmado.
   candidates: [
+    { name: "Botánico Hotel y Spa (Caucasia) · respaldo si falla Fátima", text: "Recomendado en el grupo por tener toma de 220 V. Sin verificar: llamar antes del viaje. Queda 18 km antes de Fátima en la ida (y después en el regreso)." },
     { name: "Cabaña #2, Condominio Victoria Real", text: "Confirmar con la propietaria si hay toma 110 V / 220 V. Define si el regreso es tranquilo. Pide fotos del tablero y distancia del parqueadero." },
     { name: "Hoteles en Caucasia, Zaragoza, Segovia o Remedios", text: "Airbnb y Booking tienen filtro de 'cargador para vehículo eléctrico'. Un Tipo 2 de 7–11 kW durante una comida o noche sirve de respaldo en el tramo de ~300 km sin rápido." },
     { name: "Rincón del Mar y San Antero", text: "Un conductor cargó a 220 V en la casa de unos amigos en Balsillas (enchufe del fogón) y ofreció conseguir quién deje cargar a otros. Sin cargador público reportado ahí. Pregunta a la cabaña por una toma de 220 V; sin ella, el plan depende de Montería." },
@@ -182,6 +189,9 @@ window.TESLA_DATA = {
   ],
 
   checklist: [
+    "Mi plan, ida: salir de Fátima con 45% (mínimo 37%; 60% si está cargando bien).",
+    "Mi plan, regreso: salir de Fátima al 100% y no pasar de 90 km/h hasta Popalito.",
+    "Confirmar el horario de MubOn La Castellana: en el regreso se llega hacia las 6 a. m.",
     "Cargar al 100% en casa o en Popalito antes de la salida larga (ABRP/Tesla recalculan desde ahí).",
     "Llevar adaptador CCS1→CCS2 / convertidor (en Doilgas el CCS2 falló una vez) y el cargador portátil para toma normal.",
     "Instalar y registrar: app Terpel, MubOn, PlugShare, Electromaps y ABRP. Tarjeta física de EPM por si acaso.",
@@ -200,6 +210,7 @@ window.TESLA_DATA = {
     "Grupo de WhatsApp 'Viajes' y 'Viajes y Rutas' (Tesla Colombia Motors Club), mayo–octubre 2026.",
     "Ruta ABRP de Andrés: 457,6 km Poblado → Montería sin cargar, 122 Wh/km, 99% → 25%.",
     "Reportes nuevos del grupo 'Viajes' hasta el 23/nov/2026 (Rincón del Mar, Cartagena, Barranquilla).",
+    "Reportes del 2 al 5 de diciembre de 2026 (Fátima intermitente, hotel en Caucasia).",
     "Distancias por carretera (rome2rio): Caucasia–La Apartada 18 km, La Apartada–Montería 103 km, Montería–Coveñas ≈ 90 km, Caucasia–Planeta Rica 68 km."
   ]
 };
