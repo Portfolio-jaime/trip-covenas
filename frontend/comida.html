@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comida · Coveñas 2026–27</title>
+<meta name="theme-color" content="#0E5C63">
+<link rel="stylesheet" href="site.css">
+<style>
+  .c-total { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+  .c-total strong { font-size: 30px; display: block; }
+  .c-ajustes { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 12px; font-size: 14px; }
+  .c-ajustes input[type=number] { font: inherit; width: 72px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .c-dias { display: flex; flex-direction: column; gap: 12px; }
+  .c-dia h3 { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 10px; font-size: 16px; }
+  .c-dia h3 span { font-variant-numeric: tabular-nums; }
+  .c-comida { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .c-comida select { font: inherit; font-size: 14.5px; font-weight: 400; width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .c-extra { display: block; padding: 6px 0; }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">🌊</span> Coveñas 2026–27</a>
+    <nav aria-label="Principal">
+      <a href="index.html">Inicio</a>
+      <a href="cuentas.html">Cuentas</a>
+      <a href="tesla.html">Ruta Tesla</a>
+      <a href="viaje.html">Día de viaje</a>
+      <a href="comida.html" aria-current="page">Comida</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">29 de diciembre → 4 de enero</p>
+    <h1 class="trip-title">Comida</h1>
+    <p class="dates">Menú de la costa y presupuesto · precios estimados, sin licor</p>
+  </div>
+</div>
+
+<div class="wrap" id="main">
+  <section class="block" aria-labelledby="h-total">
+    <div class="section-head"><h2 id="h-total">Presupuesto</h2>
+      <button type="button" class="share-btn" id="c-compartir">Compartir por WhatsApp</button></div>
+    <div class="b-card">
+      <div class="c-total"><div><strong id="t-total">—</strong><span id="t-persona"></span></div></div>
+      <p class="section-note" id="t-detalle"></p>
+      <div class="c-ajustes">
+        <label>Personas <input type="number" id="c-personas" min="1" max="60" inputmode="numeric"></label>
+        <label><input type="checkbox" id="c-dos"> Dos cocineras (grupos de más de 12)</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-menu">
+    <div class="section-head"><h2 id="h-menu">Menú por día</h2>
+      <p class="section-note">Cambia cualquier plato; queda guardado en este celular</p></div>
+    <div class="c-dias" id="dias"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-extras">
+    <div class="section-head"><h2 id="h-extras">Extras opcionales</h2></div>
+    <div class="b-card" id="extras"></div>
+  </section>
+
+  <footer>Estimados para organizar el mercado. Confirmen con la señora que cocina antes de comprar.</footer>
+</div>
+
+<script src="comida-data.js"></script>
+<script src="comida.js"></script>
+</body>
+</html>
