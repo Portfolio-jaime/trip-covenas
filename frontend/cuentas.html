@@ -99,6 +99,23 @@
 
   <!-- ---------------- GASTOS ---------------- -->
   <div class="tabpanel" id="panel-gastos">
+    <section class="block" id="gasto-bloque" hidden>
+      <div class="section-head">
+        <h2>Registrar un gasto</h2>
+        <p class="section-note">Se reparte entre quienes participan en gastos; necesita la clave familiar</p>
+      </div>
+      <form class="b-card gasto-form" id="gasto-form">
+        <label>Quién pagó<select id="g-quien" required></select></label>
+        <label>Categoría<select id="g-categoria" required></select></label>
+        <label>Descripción<input id="g-descripcion" maxlength="120" required placeholder="Ej.: mercado del primer día"></label>
+        <label>Valor (COP)<input id="g-valor" inputmode="numeric" required placeholder="Ej.: 250000"></label>
+        <label>Fecha<input id="g-fecha" type="date" required></label>
+        <label>Nota (opcional)<input id="g-nota" maxlength="200"></label>
+        <label>Clave familiar<input id="g-clave" type="password" required autocomplete="current-password"></label>
+        <button type="submit" class="share-btn" id="g-enviar">Guardar gasto</button>
+        <p class="section-note" id="g-estado" role="status" aria-live="polite"></p>
+      </form>
+    </section>
     <section class="block">
       <div class="section-head">
         <h2>Gastos</h2>
@@ -127,6 +144,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="gastos.js"></script>
 <script>
 (function () {
   var API_URL = window.DASHBOARD_API_URL;
@@ -368,16 +386,16 @@
 
   function gastoRowHtml(g) {
     var extraText = extraFieldsText(g.extra);
-    return '<div class="ledger-main"><span>' + (g.descripcion || "(sin descripción)") + " — " + g.quienPago + '</span>' +
-      '<span class="ledger-meta">' + g.categoria + ' · ' + fmtDate(g.fecha) +
+    return '<div class="ledger-main"><span>' + escapeHtml(g.descripcion || "(sin descripción)") + " — " + escapeHtml(g.quienPago) + '</span>' +
+      '<span class="ledger-meta">' + escapeHtml(g.categoria) + ' · ' + fmtDate(g.fecha) +
       (extraText ? ' · ' + extraText : '') + '</span></div>' +
       '<span class="ledger-val">' + fmt(g.valor) + '</span>';
   }
 
   function abonoRowHtml(a) {
     var extraText = extraFieldsText(a.extra);
-    return '<div class="ledger-main"><span>' + a.nombre + " — " + a.concepto + '</span>' +
-      '<span class="ledger-meta">' + a.grupo + ' · ' + fmtDate(a.fecha) +
+    return '<div class="ledger-main"><span>' + escapeHtml(a.nombre) + " — " + escapeHtml(a.concepto) + '</span>' +
+      '<span class="ledger-meta">' + escapeHtml(a.grupo) + ' · ' + fmtDate(a.fecha) +
       (extraText ? ' · ' + extraText : '') + '</span></div>' +
       '<span class="ledger-val">' + fmt(a.valor) + '</span>';
   }
@@ -605,6 +623,7 @@
 
     renderExtraTabs(data.extra || {});
     openTabFromHash();
+    window.GASTOS.iniciar((data.personas || []).map(function (p) { return p.nombre; }));
 
     var updated = data.actualizado ? new Date(data.actualizado).toLocaleString("es-CO") : "—";
     document.getElementById("footer-note").textContent = "Datos en vivo desde la hoja de cálculo · actualizado " + updated;
