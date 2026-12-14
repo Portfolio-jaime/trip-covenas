@@ -171,6 +171,7 @@ window.TESLA_DATA = {
     "Popalito 100% → Fátima gastó entre 53% y 75% de la batería; lo normal es 65–70%. Llegar con 25–35% es lo esperable.",
     "Con un Model Y RWD, Popalito 100% → Montería sin cargar en Fátima llegó con 14–15% manejando suave. Se puede, pero sin margen.",
     "El regreso gasta mucho más: de Fátima al 100% se llegó a Popalito con entre 4% y 36% según la velocidad. A 130–140 km/h casi no alcanza; a 90 km/h sobra.",
+    "Fátima también falla: el 8/oct alguien esperó casi 3 h y solo cargó los últimos 50 min (se arregló moviendo el carro y reiniciando); el 25/oct estaba fuera de servicio y llena. Llevar siempre el plan B.",
     "Fátima entrega 20–45 kW según el día. Planea ~25 kW (más de 1 h para una carga útil) y ten un plan B si falla.",
     "MubOn La Castellana (Montería, 60 kW) ya tiene dos reportes de uso y es la mejor parada del tramo final, ida y vuelta.",
     "ABRP y los bots son optimistas: Medellín → Montería sin cargar no se logra, aunque ellos digan que sobran ~25–35%."
@@ -178,13 +179,14 @@ window.TESLA_DATA = {
 
   // Puntos para investigar. Nada de esto está confirmado.
   candidates: [
-    { name: "Botánico Hotel y Spa (Caucasia) · respaldo si falla Fátima", text: "Recomendado en el grupo por tener toma de 220 V. Sin verificar: llamar antes del viaje. Queda 18 km antes de Fátima en la ida (y después en el regreso)." },
+    { name: "Botánico Hotel y Spa (Caucasia) · respaldo si falla Fátima", text: "Recomendado en el grupo. Un viajero cargó a 220 V (toma NEMA 10-50, tipo estufa) y también hay 110 V; llevar el adaptador de 220 V del cargador portátil. WhatsApp/tel. +57 312 2094960. Sin verificar: llamar antes del viaje. Queda 18 km antes de Fátima en la ida (y después en el regreso)." },
     { name: "Cabaña #2, Condominio Victoria Real", text: "Confirmar con la propietaria si hay toma 110 V / 220 V. Define si el regreso es tranquilo. Pide fotos del tablero y distancia del parqueadero." },
     { name: "Hoteles en Caucasia, Zaragoza, Segovia o Remedios", text: "Airbnb y Booking tienen filtro de 'cargador para vehículo eléctrico'. Un Tipo 2 de 7–11 kW durante una comida o noche sirve de respaldo en el tramo de ~300 km sin rápido." },
     { name: "Rincón del Mar y San Antero", text: "Un conductor cargó a 220 V en la casa de unos amigos en Balsillas (enchufe del fogón) y ofreció conseguir quién deje cargar a otros. Sin cargador público reportado ahí. Pregunta a la cabaña por una toma de 220 V; sin ella, el plan depende de Montería." },
     { name: "Planeta Rica", text: "Un viajero durmió ahí (modo centinela toda la noche) pero no hay cargador reportado. Revisar PlugShare y Electromaps antes de contar con él.", link: "https://www.plugshare.com" },
     { name: "Tolú", text: "En el chat compartieron un punto de Electromaps en Tolú (24/jul). Sin verificar, y queda del lado de Sincelejo.", link: "https://map.electromaps.com/en/p/819465" },
-    { name: "Lorica · estación Urrá (Tipo 2, lenta)", text: "Mencionada para la ruta por Cereté/Lorica, en un restaurante. Sirve solo si la ruta pasa por ahí." },
+    { name: "Mata de Caña–Urrá (entre Cereté y Lorica) · MubOn AC", text: "4 mangueras Tipo 2 que dicen 22 kW, pero el Model Y RWD solo recibe 11 kW (AC trifásico). El 27/jul 2 de las 4 estaban dañadas. Con prepago en la app MubOn y restaurante. Respaldo antes de Coveñas si falla Montería; no es parada rápida." },
+    { name: "Supercargador Tesla Unicentro (Medellín, Cra 66B #34A-76)", text: "8 puestos V4 de hasta 325 kW, 24 h, CCS2, ≈ $1.300/kWh según prensa (may–jun 2026). Para salir de Medellín al 100% si no se carga en casa. No hay supercargadores Tesla en la ruta." },
     { name: "Los Manguitos (Ruta al Mar)", text: "Aparece en tu infografía como punto a confirmar. No se encontró reporte en los chats." }
   ],
 
@@ -196,6 +198,8 @@ window.TESLA_DATA = {
     "Llevar adaptador CCS1→CCS2 / convertidor (en Doilgas el CCS2 falló una vez) y el cargador portátil para toma normal.",
     "Instalar y registrar: app Terpel, MubOn, PlugShare, Electromaps y ABRP. Tarjeta física de EPM por si acaso.",
     "El día anterior, preguntar en el grupo 'Viajes' si Fátima y Popalito están funcionando.",
+    "La vía nueva (Autopista al Río Magdalena) no sale en el mapa del Tesla: avisa en rojo que no alcanza aunque sí alcance. Guiarse con Waze o Google Maps y usar el % real de batería.",
+    "Si en Fátima llegas con menos de 15% y la estación está caída, ir a Caucasia (≈ 18 km antes, a ≤ 85 km/h) y usar el plan del hotel.",
     "Instalar la app de Terpel antes de salir y no alejar el celular del carro en Fátima: la señal se cae y corta la sesión.",
     "No confiar en ABRP ni en los bots del grupo para el tramo Popalito–Montería: dan ~25 puntos de batería de más. Mandan los reportes reales.",
     "Fin de año = temporada alta: filas en los cargadores. Salir temprano y tener el plan B definido.",
