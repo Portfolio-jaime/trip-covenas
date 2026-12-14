@@ -1,7 +1,7 @@
 // Guarda las páginas "Día de viaje" y "Comida" y sus datos para usarla sin señal en carretera.
 // Solo maneja estos archivos; el resto del sitio (cuentas, API) va siempre a la red.
-var CACHE = "dia-de-viaje-v4";
-var ARCHIVOS = ["viaje.html", "viaje.css", "viaje.js", "viaje-data.js", "copiloto.js", "tesla-config.js", "mi-tesla.html", "tesla-data.js", "site.css", "comida.html", "comida-data.js", "comida.js"];
+var CACHE = "dia-de-viaje-v5";
+var ARCHIVOS = ["viaje.html", "viaje.css", "viaje.js", "viaje-data.js", "copiloto.js", "tesla-config.js", "mi-tesla.html", "mi-tesla.css", "tesla-data.js", "site.css", "comida.html", "comida-data.js", "comida.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }));

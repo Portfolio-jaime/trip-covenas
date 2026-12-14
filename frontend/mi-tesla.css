@@ -1,0 +1,62 @@
+/* Landing "Mi Tesla". Usa solo las variables de site.css para verse bien en claro y oscuro. */
+.mt { padding-top: 18px; }
+.mt-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 30px 24px 26px; color: #F4FAF8;
+  background: radial-gradient(120% 140% at 85% -10%, #1B8088 0%, rgba(27,128,136,0) 55%), linear-gradient(160deg, #0E5C63 0%, #08373B 100%);
+  box-shadow: var(--shadow); }
+.mt-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; background: rgba(255,255,255,.14); padding: 5px 12px; border-radius: 999px; }
+.mt-hero h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.08; margin: 14px 0 8px; letter-spacing: -.02em; }
+.mt-hero p { margin: 0; max-width: 520px; font-size: 15.5px; line-height: 1.55; color: rgba(244,250,248,.88); }
+.mt-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.mt-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 14.5px; text-decoration: none;
+  padding: 11px 18px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; }
+.mt-btn.primary { background: #fff; color: #0A454A; }
+.mt-btn.ghost { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.35); }
+.mt-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 24px; }
+.mt-stat { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 12px 10px; text-align: center; }
+.mt-stat b { display: block; font-size: 22px; letter-spacing: -.02em; }
+.mt-stat span { font-size: 11.5px; color: rgba(244,250,248,.8); }
+@media (max-width: 520px) { .mt-stats { grid-template-columns: repeat(2, 1fr); } }
+
+.mt-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 30px 2px 12px; }
+.mt-h h2 { font-size: 19px; margin: 0; letter-spacing: -.01em; }
+.mt-h small { color: var(--ink-soft); font-size: 13px; }
+
+.mt-route { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
+.mt-stop { flex: 1 0 118px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); }
+.mt-stop small { display: block; color: var(--ink-soft); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.mt-stop b { display: block; font-size: 15px; margin: 3px 0; }
+.mt-stop .soc { font-size: 22px; font-weight: 800; color: var(--ocean); letter-spacing: -.02em; }
+.mt-stop .soc { white-space: nowrap; }
+.mt-stop .soc em { font-style: normal; font-size: 12px; color: var(--ink-soft); font-weight: 600; margin-left: 4px; }
+.mt-arrow { flex: 0 0 34px; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); font-size: 13px; }
+
+.mt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mt-card { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; text-decoration: none; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+a.mt-card:hover { transform: translateY(-2px); border-color: var(--ocean); }
+.mt-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--surface-2); margin-bottom: 4px; }
+.mt-card b { font-size: 16px; }
+.mt-card span.d { font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.mt-go { margin-top: auto; padding-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--ocean); }
+.mt-soon { opacity: .75; }
+.mt-tag { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); }
+
+.mt-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+.mt-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 520px) { .mt-form { grid-template-columns: 1fr; } }
+.mt-form label { font-size: 13px; font-weight: 700; display: flex; flex-direction: column; }
+.mt-form label small { display: block; font-weight: 500; color: var(--ink-soft); margin: 2px 0 8px; }
+.mt-form input { width: 100%; margin-top: auto; font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.mt-form input:focus { outline: 2px solid var(--ocean); outline-offset: 1px; }
+.mt-actions { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.mt-actions .mt-btn.primary { background: var(--brand); color: #fff; }
+.mt-actions .mt-btn.ghost { background: transparent; color: var(--ink-soft); border-color: var(--line); }
+.mt-msg { font-size: 13.5px; color: var(--sea-green); min-height: 18px; }
+
+.mt-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.mt-tip { display: flex; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+.mt-tip i { font-style: normal; font-size: 20px; flex: 0 0 auto; }
+.mt-tip.alert { background: var(--amber-bg); border-color: transparent; }
+.mt-foot { text-align: center; color: var(--ink-soft); font-size: 12.5px; margin: 28px 0 0; }
