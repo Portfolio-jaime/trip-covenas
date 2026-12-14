@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Tesla · Coveñas 2026–27</title>
+<meta name="description" content="Todo lo de mi Tesla Model Y RWD para el viaje a Coveñas: planificador, copiloto de batería, ajustes del carro y guía de conducción eficiente.">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="tesla.css">
+<style>
+.mt-hero { background: linear-gradient(135deg,#0A454A,#0F6B6E); color:#fff; border-radius:18px; padding:28px 22px; margin:18px 0; }
+.mt-hero h1 { margin:0 0 6px; font-size:26px; }
+.mt-hero p { margin:0; opacity:.92; }
+.mt-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:14px 0; }
+.mt-card { display:block; padding:16px; border:1px solid var(--line,#d8e2e0); border-radius:14px; text-decoration:none; color:inherit; background:var(--card,#fff); }
+.mt-card:hover { border-color:#0F6B6E; }
+.mt-card b { display:block; font-size:16px; margin-bottom:4px; }
+.mt-card span { font-size:14px; opacity:.85; }
+.mt-card.pronto { opacity:.6; pointer-events:none; }
+.mt-sec { margin:22px 0; }
+.mt-sec h2 { font-size:20px; margin:0 0 8px; }
+.mt-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; align-items:end; }
+.mt-form label { display:block; font-size:14px; font-weight:600; }
+.mt-form input { width:100%; box-sizing:border-box; font:inherit; padding:10px; margin-top:4px; border:1px solid var(--line,#c9d6d3); border-radius:10px; }
+.mt-form button { font:inherit; font-weight:600; padding:11px 16px; border:0; border-radius:10px; background:#0A454A; color:#fff; cursor:pointer; }
+.mt-msg { min-height:20px; font-size:14px; margin-top:8px; }
+.mt-guia { padding-left:20px; }
+.mt-guia li { margin:6px 0; }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">🌊</span> <span>Coveñas 2026–27</span></a>
+    <nav aria-label="Principal">
+      <a href="index.html">Inicio</a>
+      <a href="cuentas.html">Cuentas</a>
+      <a href="mi-tesla.html" aria-current="page">Mi Tesla</a>
+      <a href="tesla.html">Ruta Tesla</a>
+      <a href="viaje.html">Día de viaje</a>
+      <a href="comida.html">Comida</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="mt-hero">
+    <h1>⚡ Mi Tesla · Model Y RWD</h1>
+    <p>Medellín ⇄ Coveñas por la vía nueva (Autopista al Río Magdalena). Salida 29 dic, 4:30 a. m., con ~97%.</p>
+  </section>
+
+  <section class="mt-grid" aria-label="Secciones">
+    <a class="mt-card" href="tesla.html"><b>Planificador de ruta</b><span>Planes A–E de ida y R1–R3 de regreso, paradas y tiempos.</span></a>
+    <a class="mt-card" href="viaje.html#copiloto"><b>Copiloto de batería</b><span>En carretera: cuánto cargar en la próxima parada.</span></a>
+    <a class="mt-card" href="tesla.html#cargadores"><b>Estaciones</b><span>Cargadores con kW real, fallas y respaldos.</span></a>
+    <a class="mt-card pronto" href="#" aria-disabled="true"><b>Mis viajes</b><span>Próximamente: registrar y recalibrar el consumo.</span></a>
+  </section>
+
+  <section class="mt-sec" aria-labelledby="cfg">
+    <h2 id="cfg">Ajustes del carro</h2>
+    <p class="tz-fine">Se guardan solo en este celular y los usan el planificador y el copiloto.</p>
+    <form class="mt-form" id="mt-form">
+      <label>Batería útil (kWh)
+        <input id="mt-kwh" type="number" inputmode="decimal" min="40" max="100" step="0.5">
+      </label>
+      <label>Ajuste de consumo (%)
+        <input id="mt-aj" type="number" inputmode="decimal" min="-30" max="30" step="1">
+      </label>
+      <button type="submit">Guardar</button>
+      <button type="button" id="mt-reset">Restaurar</button>
+    </form>
+    <div class="mt-msg" id="mt-msg" role="status"></div>
+    <p class="tz-fine">Si en un viaje real gastas más batería de la que dice el plan, sube el ajuste (por ejemplo +5%).</p>
+  </section>
+
+  <section class="mt-sec" aria-labelledby="guia">
+    <h2 id="guia">Conducción eficiente</h2>
+    <ul class="mt-guia">
+      <li>Velocidad constante de 85–95 km/h. A 120–140 km/h el consumo sube mucho.</li>
+      <li>Modo Chill o Relax y control de crucero adaptativo.</li>
+      <li>Aire a 24–25 °C con recirculación. Precondicionar con el carro enchufado.</li>
+      <li>Llantas a la presión indicada, sin baca y sin peso de más.</li>
+      <li>Cargar al 100% solo antes de un viaje largo.</li>
+      <li>Salir temprano: con menos calor los cargadores entregan más potencia.</li>
+      <li>En la vía nueva el mapa del Tesla muestra avisos rojos falsos: guiarse con Waze o Google Maps y con el % real.</li>
+      <li>Regreso en subida: máximo 90 km/h de Fátima a Popalito.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="tz-fine" style="text-align:center">Estimaciones calibradas con reportes de conductores. La pantalla del Tesla manda el día del viaje.</p>
+</footer>
+
+<script src="tesla-data.js"></script>
+<script src="tesla-config.js"></script>
+<script>
+(function () {
+  var C = window.TESLA_CONFIG;
+  var kwh = document.getElementById("mt-kwh"), aj = document.getElementById("mt-aj"), msg = document.getElementById("mt-msg");
+  function pintar(c) { kwh.value = c.usableKwh; aj.value = c.ajustePct; }
+  pintar(C.leer());
+  document.getElementById("mt-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ok = C.guardar({ usableKwh: kwh.value, ajustePct: aj.value });
+    pintar(C.leer());
+    msg.textContent = ok ? "Guardado. Se aplica al abrir el planificador." : "No se pudo guardar en este navegador.";
+  });
+  document.getElementById("mt-reset").addEventListener("click", function () {
+    C.guardar(C.PREDETERMINADO); pintar(C.leer()); msg.textContent = "Valores restaurados.";
+  });
+})();
+</script>
+</body>
+</html>
