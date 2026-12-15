@@ -6,27 +6,7 @@
 <title>Mi Tesla · Coveñas 2026–27</title>
 <meta name="description" content="Todo lo de mi Tesla Model Y RWD para el viaje a Coveñas: planificador, copiloto de batería, ajustes del carro y guía de conducción eficiente.">
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="tesla.css">
-<style>
-.mt-hero { background: linear-gradient(135deg,#0A454A,#0F6B6E); color:#fff; border-radius:18px; padding:28px 22px; margin:18px 0; }
-.mt-hero h1 { margin:0 0 6px; font-size:26px; }
-.mt-hero p { margin:0; opacity:.92; }
-.mt-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:14px 0; }
-.mt-card { display:block; padding:16px; border:1px solid var(--line,#d8e2e0); border-radius:14px; text-decoration:none; color:inherit; background:var(--card,#fff); }
-.mt-card:hover { border-color:#0F6B6E; }
-.mt-card b { display:block; font-size:16px; margin-bottom:4px; }
-.mt-card span { font-size:14px; opacity:.85; }
-.mt-card.pronto { opacity:.6; pointer-events:none; }
-.mt-sec { margin:22px 0; }
-.mt-sec h2 { font-size:20px; margin:0 0 8px; }
-.mt-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; align-items:end; }
-.mt-form label { display:block; font-size:14px; font-weight:600; }
-.mt-form input { width:100%; box-sizing:border-box; font:inherit; padding:10px; margin-top:4px; border:1px solid var(--line,#c9d6d3); border-radius:10px; }
-.mt-form button { font:inherit; font-weight:600; padding:11px 16px; border:0; border-radius:10px; background:#0A454A; color:#fff; cursor:pointer; }
-.mt-msg { min-height:20px; font-size:14px; margin-top:8px; }
-.mt-guia { padding-left:20px; }
-.mt-guia li { margin:6px 0; }
-</style>
+<link rel="stylesheet" href="mi-tesla.css">
 </head>
 <body>
 
@@ -45,54 +25,75 @@
   </div>
 </header>
 
-<main class="wrap" id="main">
+<main class="wrap mt" id="main">
   <section class="mt-hero">
-    <h1>⚡ Mi Tesla · Model Y RWD</h1>
-    <p>Medellín ⇄ Coveñas por la vía nueva (Autopista al Río Magdalena). Salida 29 dic, 4:30 a. m., con ~97%.</p>
+    <span class="mt-eyebrow">⚡ Model Y RWD · dic 2026</span>
+    <h1>Mi Tesla, Medellín ⇄ Coveñas</h1>
+    <p>Planifica cada carga, vigila la batería en carretera y mejora el cálculo con tus propios datos. Siempre por la vía nueva, Autopista al Río Magdalena.</p>
+    <div class="mt-cta">
+      <a class="mt-btn primary" href="tesla.html">Abrir el planificador →</a>
+      <a class="mt-btn ghost" href="viaje.html#copiloto">Copiloto de batería</a>
+    </div>
+    <div class="mt-stats">
+      <div class="mt-stat"><b>4:30</b><span>salida, 29 dic</span></div>
+      <div class="mt-stat"><b>97%</b><span>batería al salir</span></div>
+      <div class="mt-stat"><b>548 km</b><span>hasta Coveñas</span></div>
+      <div class="mt-stat"><b>3</b><span>paradas de carga</span></div>
+    </div>
   </section>
 
-  <section class="mt-grid" aria-label="Secciones">
-    <a class="mt-card" href="tesla.html"><b>Planificador de ruta</b><span>Planes A–E de ida y R1–R3 de regreso, paradas y tiempos.</span></a>
-    <a class="mt-card" href="viaje.html#copiloto"><b>Copiloto de batería</b><span>En carretera: cuánto cargar en la próxima parada.</span></a>
-    <a class="mt-card" href="tesla.html#cargadores"><b>Estaciones</b><span>Cargadores con kW real, fallas y respaldos.</span></a>
-    <a class="mt-card pronto" href="#" aria-disabled="true"><b>Mis viajes</b><span>Próximamente: registrar y recalibrar el consumo.</span></a>
+  <div class="mt-h"><h2>Mi plan de ida</h2><small>simulador · 5 personas, aire, estilo normal</small></div>
+  <div class="mt-route" aria-label="Plan de ida">
+    <div class="mt-stop"><small>Medellín</small><b>Salida</b><div class="soc">97%</div></div>
+    <div class="mt-arrow" aria-hidden="true">→</div>
+    <div class="mt-stop"><small>Popalito</small><b>Cargar a 100%</b><div class="soc">~75%<em>llega</em></div></div>
+    <div class="mt-arrow" aria-hidden="true">→</div>
+    <div class="mt-stop"><small>Fátima</small><b>Carga corta</b><div class="soc">~26%<em>llega</em></div></div>
+    <div class="mt-arrow" aria-hidden="true">→</div>
+    <div class="mt-stop"><small>Montería · MubOn</small><b>Cargar a 100%</b><div class="soc">~16%<em>llega</em></div></div>
+    <div class="mt-arrow" aria-hidden="true">→</div>
+    <div class="mt-stop"><small>Coveñas</small><b>Cabaña</b><div class="soc">~72%<em>llega</em></div></div>
+  </div>
+
+  <div class="mt-h"><h2>Herramientas</h2></div>
+  <section class="mt-grid" aria-label="Herramientas">
+    <a class="mt-card" href="tesla.html"><div class="mt-ico" aria-hidden="true">🧭</div><b>Planificador de ruta</b><span class="d">Planes A–E de ida y R1–R3 de regreso, con paradas, tiempos y qué pasa si un cargador falla.</span><span class="mt-go">Abrir →</span></a>
+    <a class="mt-card" href="viaje.html#copiloto"><div class="mt-ico" aria-hidden="true">🔋</div><b>Copiloto de batería</b><span class="d">En carretera: escribe tu % y te dice hasta cuánto cargar en la próxima parada.</span><span class="mt-go">Abrir →</span></a>
+    <a class="mt-card" href="tesla.html#cargadores"><div class="mt-ico" aria-hidden="true">🔌</div><b>Estaciones</b><span class="d">Cargadores con kW reales, fallas reportadas y respaldos. Edítalos con lo que veas.</span><span class="mt-go">Abrir →</span></a>
+    <div class="mt-card mt-soon"><div class="mt-ico" aria-hidden="true">📈</div><b>Mis viajes</b><span class="d">Registra cuánto gastaste por tramo y recalibra el consumo con tus datos.</span><span class="mt-tag">Próximamente</span></div>
   </section>
 
-  <section class="mt-sec" aria-labelledby="cfg">
-    <h2 id="cfg">Ajustes del carro</h2>
-    <p class="tz-fine">Se guardan solo en este celular y los usan el planificador y el copiloto.</p>
+  <div class="mt-h" id="cfg"><h2>Ajustes del carro</h2><small>se guardan en este celular</small></div>
+  <section class="mt-panel" aria-labelledby="cfg">
     <form class="mt-form" id="mt-form">
-      <label>Batería útil (kWh)
+      <label>Batería útil (kWh)<small>Capacidad que usa el simulador. Predeterminado 60.</small>
         <input id="mt-kwh" type="number" inputmode="decimal" min="40" max="100" step="0.5">
       </label>
-      <label>Ajuste de consumo (%)
+      <label>Ajuste de consumo (%)<small>Si gastas más de lo que dice el plan, sube este valor (por ejemplo +5).</small>
         <input id="mt-aj" type="number" inputmode="decimal" min="-30" max="30" step="1">
       </label>
-      <button type="submit">Guardar</button>
-      <button type="button" id="mt-reset">Restaurar</button>
+      <div class="mt-actions">
+        <button type="submit" class="mt-btn primary">Guardar</button>
+        <button type="button" class="mt-btn ghost" id="mt-reset">Restaurar</button>
+        <span class="mt-msg" id="mt-msg" role="status"></span>
+      </div>
     </form>
-    <div class="mt-msg" id="mt-msg" role="status"></div>
-    <p class="tz-fine">Si en un viaje real gastas más batería de la que dice el plan, sube el ajuste (por ejemplo +5%).</p>
   </section>
 
-  <section class="mt-sec" aria-labelledby="guia">
-    <h2 id="guia">Conducción eficiente</h2>
-    <ul class="mt-guia">
-      <li>Velocidad constante de 85–95 km/h. A 120–140 km/h el consumo sube mucho.</li>
-      <li>Modo Chill o Relax y control de crucero adaptativo.</li>
-      <li>Aire a 24–25 °C con recirculación. Precondicionar con el carro enchufado.</li>
-      <li>Llantas a la presión indicada, sin baca y sin peso de más.</li>
-      <li>Cargar al 100% solo antes de un viaje largo.</li>
-      <li>Salir temprano: con menos calor los cargadores entregan más potencia.</li>
-      <li>En la vía nueva el mapa del Tesla muestra avisos rojos falsos: guiarse con Waze o Google Maps y con el % real.</li>
-      <li>Regreso en subida: máximo 90 km/h de Fátima a Popalito.</li>
-    </ul>
+  <div class="mt-h"><h2>Conducción eficiente</h2></div>
+  <section class="mt-tips" aria-label="Guía de conducción">
+    <div class="mt-tip alert"><i aria-hidden="true">🗺️</i><div><b>Vía nueva sin mapa.</b> El Tesla no la muestra y da avisos rojos falsos: guíate con Waze o Google Maps y con el % real.</div></div>
+    <div class="mt-tip"><i aria-hidden="true">🚦</i><div><b>85–95 km/h constantes.</b> A 120–140 km/h el consumo sube mucho.</div></div>
+    <div class="mt-tip"><i aria-hidden="true">⛰️</i><div><b>Regreso en subida.</b> Máximo 90 km/h de Fátima a Popalito.</div></div>
+    <div class="mt-tip"><i aria-hidden="true">❄️</i><div><b>Aire a 24–25 °C</b> con recirculación. Precondiciona con el carro enchufado.</div></div>
+    <div class="mt-tip"><i aria-hidden="true">🌙</i><div><b>Modo Chill</b> y control de crucero adaptativo.</div></div>
+    <div class="mt-tip"><i aria-hidden="true">🛞</i><div><b>Llantas a presión</b>, sin baca y sin peso de más.</div></div>
+    <div class="mt-tip"><i aria-hidden="true">🌅</i><div><b>Sal temprano.</b> Con menos calor los cargadores entregan más potencia.</div></div>
+    <div class="mt-tip"><i aria-hidden="true">🔋</i><div><b>100% solo para viaje largo.</b> En el día a día, mejor menos.</div></div>
   </section>
+
+  <p class="mt-foot">Estimaciones calibradas con reportes de conductores. La pantalla del Tesla manda el día del viaje.</p>
 </main>
-
-<footer class="wrap">
-  <p class="tz-fine" style="text-align:center">Estimaciones calibradas con reportes de conductores. La pantalla del Tesla manda el día del viaje.</p>
-</footer>
 
 <script src="tesla-data.js"></script>
 <script src="tesla-config.js"></script>
