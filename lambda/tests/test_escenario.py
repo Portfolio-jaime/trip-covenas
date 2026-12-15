@@ -49,6 +49,15 @@ class EscenarioTest(unittest.TestCase):
         self.assertAlmostEqual(sum(p[n]["falta"] for n in ("Andrés", "Diana", "Thomas")), 3_500_000, delta=2)  # redondeo por persona
         self.assertAlmostEqual(p["Diana"]["falta"], 3_500_000 / 3, delta=1)
 
+    def test_separa_lo_que_falta_de_la_cuota_original_y_el_ajuste_por_la_salida(self):
+        e = resumen(ESC)["escenario"]
+        g = {x["nombre"]: x for x in e["grupos"]}
+        self.assertEqual(g["Andrés"]["falta"], g["Andrés"]["faltaOriginal"] + g["Andrés"]["ajuste"])
+        self.assertGreater(g["Andrés"]["ajuste"], 0)  # los que viajan pagan más
+        self.assertEqual(e["salen"], ["Sandra", "Ruben"])
+        self.assertEqual(g["Sandra"]["viajan"], ["Juanjo"])
+        self.assertEqual(e["tarifaOriginal"], round(7_500_000 / 42))
+
     def test_la_pestana_cruda_no_se_muestra_como_extra(self):
         self.assertNotIn("Escenario", resumen(ESC)["extra"])
 

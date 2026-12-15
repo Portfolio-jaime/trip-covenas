@@ -461,6 +461,9 @@ def build_escenario(
     if total_noches <= 0:
         return None
     tarifa = cabana["costoTotal"] / total_noches
+    noches_antes = sum(p["nochesAntes"] for p in nuevas)
+    tarifa_antes = cabana["costoTotal"] / noches_antes if noches_antes else 0.0
+    salen = [p["nombre"] for p in nuevas if p["noches"] < p["nochesAntes"]]
 
     por_grupo: dict[str, list[dict]] = {}
     for p in nuevas:
@@ -470,17 +473,23 @@ def build_escenario(
     for raw_group, miembros in por_grupo.items():
         noches_g = sum(m["noches"] for m in miembros)
         debe_g = noches_g * tarifa
+        debe_antes = sum(m["nochesAntes"] for m in miembros) * tarifa_antes
         pagado_g = sum(
             a["valor"] for a in abonos if any(_names_match(a["nombre"], m["nombre"]) for m in miembros)
         )
         falta_g = max(0.0, debe_g - pagado_g)
+        falta_antes = max(0.0, debe_antes - pagado_g)
         sobra_g = max(0.0, pagado_g - debe_g)
         nombre_g = _derive_group_display_name(raw_group, miembros)
+        viajan = [m["nombre"] for m in miembros if m["noches"] > 0]
         grupos_out.append({
             "nombre": nombre_g,
+            "viajan": viajan,
             "noches": int(noches_g),
             "debe": _to_money_int(debe_g),
             "pagado": _to_money_int(pagado_g),
+            "faltaOriginal": _to_money_int(falta_antes),  # lo que le faltaba con la cuota normal
+            "ajuste": _to_money_int(falta_g) - _to_money_int(falta_antes),  # extra (+) o menos (-) por la salida
             "falta": _to_money_int(falta_g),
             "sobra": _to_money_int(sobra_g),
         })
@@ -497,9 +506,12 @@ def build_escenario(
             })
     return {
         "tarifaNoche": _to_money_int(tarifa),
+        "tarifaOriginal": _to_money_int(tarifa_antes),
         "nochesTotales": int(total_noches),
         "costoTotal": cabana["costoTotal"],
         "personasQueVan": sum(1 for p in personas_out if p["va"]),
+        "salen": salen,
+        "faltaOriginalTotal": sum(g["faltaOriginal"] for g in grupos_out),
         "faltaTotal": _to_money_int(sum(g["falta"] for g in grupos_out)),
         "grupos": grupos_out,
         "personas": personas_out,

@@ -1,27 +1,36 @@
-// Pestaña "Contingencia": reparto de la cabaña si cambian las noches de algunas personas,
-// con un mensaje listo para copiar y enviar a cada una. Los números los calcula la API
-// a partir de la pestaña "Escenario" de la hoja; aquí solo se redactan y se muestran.
+// Pestaña "Contingencia": reparto de la cabaña si cambian las noches de algunas personas.
+// Por cada familia muestra lo que le faltaba de la cuota original, el pago extra (o el
+// descuento) por la salida y el total a consignar, con un mensaje listo para copiar.
+// Los números los calcula la API a partir de la pestaña "Escenario" de la hoja.
 (function () {
-  function pesos(n) { return "$" + Math.round(n).toLocaleString("es-CO"); }
+  function pesos(n) { return (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("es-CO"); }
 
-  function mensaje(p, e) {
-    var g = e.grupos.filter(function (x) { return x.nombre === p.grupo; })[0] || null;
-    var l = ["Hola " + p.nombre + " 👋",
-      "Cambió el número de personas que viajan, así que la cabaña se reparte distinto: " +
-      pesos(e.tarifaNoche) + " por persona y noche (" + e.personasQueVan + " personas).",
-      "Tus " + p.noches + (p.noches === 1 ? " noche suman " : " noches suman ") + pesos(p.debe) + "."];
-    if (g && g.pagado) l.push("Tu grupo ya abonó " + pesos(g.pagado) + ".");
-    var enGrupo = e.personas.filter(function (x) { return x.grupo === p.grupo && x.va; }).length;
-    if (p.falta > 0) {
-      l.push("Te falta consignar: " + pesos(p.falta) + ".");
-      if (g && enGrupo > 1 && g.falta > 0) l.push("Entre todo tu grupo faltan " + pesos(g.falta) + ".");
+  function unir(nombres) {
+    if (nombres.length <= 1) return nombres.join("");
+    return nombres.slice(0, -1).join(", ") + " y " + nombres[nombres.length - 1];
+  }
+
+  function mensaje(g, e) {
+    var l = ["Hola " + unir(g.viajan) + " 👋",
+      "Por la salida de " + unir(e.salen) + ", la cabaña pasa de " + pesos(e.tarifaOriginal) + " a " +
+      pesos(e.tarifaNoche) + " por persona y noche."];
+    if (g.falta <= 0) {
+      l.push("Con lo que ya abonaron están al día. ¡Gracias!");
+      if (g.sobra > 0) l.push("Quedan " + pesos(g.sobra) + " a favor.");
+      return l.join("\n");
     }
-    else l.push("Con lo abonado estás al día. ¡Gracias!");
+    l.push("Lo que faltaba de la cuota original: " + pesos(g.faltaOriginal));
+    if (g.ajuste > 0) l.push("Pago extra por la salida: " + pesos(g.ajuste));
+    else if (g.ajuste < 0) l.push("Descuento por la salida: " + pesos(g.ajuste));
+    l.push("Total a consignar: " + pesos(g.falta));
+    if (g.viajan.length > 1) l.push("(Dividido en partes iguales: " + pesos(g.falta / g.viajan.length) + " c/u)");
     return l.join("\n");
   }
 
+  function conMensaje(e) { return e.grupos.filter(function (g) { return g.viajan.length > 0; }); }
+
   function mensajes(e) {
-    return e.personas.filter(function (p) { return p.va; }).map(function (p) { return { nombre: p.nombre, texto: mensaje(p, e) }; });
+    return conMensaje(e).map(function (g) { return { nombre: g.nombre, texto: mensaje(g, e) }; });
   }
 
   function el(tag, cls, txt) {
@@ -44,9 +53,11 @@
   function render(box, e) {
     box.textContent = "";
     var res = el("div", "b-card");
-    res.appendChild(el("div", "b-name", "Si cambian las personas que viajan"));
-    res.appendChild(el("p", "section-note", e.personasQueVan + " personas · " + e.nochesTotales + " noches en total · " + pesos(e.tarifaNoche) + " por persona y noche"));
-    res.appendChild(el("p", "section-note", "Falta por consignar de la cabaña: " + pesos(e.faltaTotal) + ". Lo ya abonado se mantiene."));
+    res.appendChild(el("div", "b-name", "Sin " + unir(e.salen)));
+    res.appendChild(el("p", "section-note", e.personasQueVan + " personas · " + e.nochesTotales + " noches · " +
+      pesos(e.tarifaNoche) + " por persona y noche (antes " + pesos(e.tarifaOriginal) + ")"));
+    res.appendChild(el("p", "section-note", "Falta de la cabaña: " + pesos(e.faltaOriginalTotal) + " con la cuota original, " +
+      pesos(e.faltaTotal) + " con el cambio. Lo ya abonado se mantiene."));
     box.appendChild(res);
 
     var cabeza = el("div", "section-head"); cabeza.style.marginTop = "22px";
@@ -61,28 +72,22 @@
     });
     box.appendChild(btnTodos);
 
-    e.personas.forEach(function (p) {
+    e.grupos.forEach(function (g) {
       var card = el("div", "b-card"); card.style.marginTop = "12px";
-      var top = el("div", "b-name", p.nombre + " · " + p.grupo);
-      card.appendChild(top);
-      if (!p.va) {
-        card.appendChild(el("p", "section-note", "No viaja (antes " + p.nochesAntes + " noches). No tiene nada que consignar."));
-      } else {
-        var cambio = p.nochesAntes !== p.noches ? " (antes " + p.nochesAntes + ")" : "";
-        card.appendChild(el("p", "section-note", p.noches + " noches" + cambio + " · cuota " + pesos(p.debe) + " · falta " + pesos(p.falta)));
-        var pre = el("pre", null, mensaje(p, e));
-        pre.style.cssText = "white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0;padding:10px;border-radius:10px;background:var(--surface-2)";
-        card.appendChild(pre);
-        var b = el("button", "share-btn", "Copiar mensaje"); b.type = "button";
-        b.addEventListener("click", function () { copiar(mensaje(p, e), b); });
-        card.appendChild(b);
+      card.appendChild(el("div", "b-name", g.nombre));
+      if (!g.viajan.length) {
+        card.appendChild(el("p", "section-note", "Nadie de este grupo viaja. No tiene mensaje."));
+        box.appendChild(card);
+        return;
       }
+      card.appendChild(el("p", "section-note", "Viajan: " + unir(g.viajan) + " · ya abonaron " + pesos(g.pagado)));
+      var pre = el("pre", null, mensaje(g, e));
+      pre.style.cssText = "white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0;padding:10px;border-radius:10px;background:var(--surface-2)";
+      card.appendChild(pre);
+      var b = el("button", "share-btn", "Copiar mensaje"); b.type = "button";
+      b.addEventListener("click", function () { copiar(mensaje(g, e), b); });
+      card.appendChild(b);
       box.appendChild(card);
-    });
-
-    var g = e.grupos.filter(function (x) { return x.sobra > 0; });
-    g.forEach(function (x) {
-      box.appendChild(el("p", "section-note", "Saldo a favor de " + x.nombre + ": " + pesos(x.sobra) + " (abonaron más de lo que les toca)."));
     });
   }
 
