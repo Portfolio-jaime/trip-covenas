@@ -44,6 +44,7 @@
     <button class="tab-btn" role="tab" data-tab="personas" aria-selected="false">Personas</button>
     <button class="tab-btn" role="tab" data-tab="gastos" aria-selected="false">Gastos</button>
     <button class="tab-btn" role="tab" data-tab="abonos" aria-selected="false">Abonos</button>
+    <button class="tab-btn" role="tab" data-tab="contingencia" aria-selected="false" hidden>Contingencia</button>
     <!-- Estimado / Tesla / Carros / whatever else exists in the live Sheet
          are NOT hardcoded here - renderExtraTabs() below adds one button
          (and one panel, further down) per extra tab the API reports. -->
@@ -140,6 +141,17 @@
     </section>
   </div>
 
+  <!-- ---------------- CONTINGENCIA (solo si la hoja tiene la pestaña Escenario) ---------------- -->
+  <div class="tabpanel" id="panel-contingencia">
+    <section class="block">
+      <div class="section-head">
+        <h2>Contingencia</h2>
+        <p class="section-note">Reparto si cambian las personas que viajan, con mensajes para copiar</p>
+      </div>
+      <div id="escenario-box"></div>
+    </section>
+  </div>
+
   <!-- Extra tabs (Estimado, Tesla, Carros, whatever else exists in the
        live Sheet) are inserted here by renderExtraTabs(), right before
        the footer. -->
@@ -149,6 +161,7 @@
 
 <script src="config.js"></script>
 <script src="gastos.js"></script>
+<script src="escenario.js"></script>
 <script>
 (function () {
   var API_URL = window.DASHBOARD_API_URL;
@@ -627,6 +640,9 @@
       "Aún no se han registrado abonos.", abonoRowHtml);
 
     renderExtraTabs(data.extra || {});
+    var tabEsc = document.querySelector('.tab-btn[data-tab="contingencia"]');
+    if (data.escenario) { tabEsc.hidden = false; window.ESCENARIO.render(document.getElementById("escenario-box"), data.escenario); }
+    else tabEsc.hidden = true;
     openTabFromHash();
     window.GASTOS.iniciar((data.personas || []).map(function (p) { return p.nombre; }));
 
