@@ -703,14 +703,63 @@
   // Secciones estáticas
   // ====================================================================
 
+  function estacionFormHtml(k, c) {
+    var E = window.TESLA_ESTACIONES;
+    var d = E ? (E.leer()[k] || {}) : {};
+    var opts = [["", "Sin cambio"]].concat(Object.keys(E.ESTADOS).map(function (e) { return [e, E.ESTADOS[e].texto]; }));
+    return '<form class="tz-est-form" data-est-form="' + esc(k) + '" hidden>' +
+      '<label>kW reales que viste<input name="kw" type="number" inputmode="decimal" min="3" max="350" step="0.5" value="' + esc(d.kw || "") + '" placeholder="' + esc(String(c.kw.realista)) + '"></label>' +
+      '<label>Estado<select name="estado">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === (d.estado || "") ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>" +
+      '<label>Horario<input name="horario" maxlength="80" value="' + esc(d.horario || "") + '" placeholder="Ej. 24 h"></label>' +
+      '<label>Teléfono<input name="telefono" maxlength="40" inputmode="tel" value="' + esc(d.telefono || "") + '"></label>' +
+      '<label class="tz-est-wide">Nota<input name="nota" maxlength="300" value="' + esc(d.nota || "") + '" placeholder="Lo que viste o te dijeron"></label>' +
+      '<div class="tz-est-actions"><button type="submit" class="tz-est-btn">Guardar</button>' +
+      '<button type="button" class="tz-est-btn ghost" data-est-reset="' + esc(k) + '">Restaurar</button></div></form>';
+  }
+
   function chargersHtml() {
     return Object.keys(D.chargers).filter(function (k) { return k !== "hipotesis"; }).map(function (k) {
       var c = D.chargers[k];
+      var extra = (c.horario ? "<span>🕒 " + esc(c.horario) + "</span>" : "") +
+        (c.telefono ? '<span>📞 <a class="tz-link" href="tel:' + esc(c.telefono.replace(/[^+0-9]/g, "")) + '">' + esc(c.telefono) + "</a></span>" : "");
       return '<div class="tz-card"><div class="tz-card-top"><div><div class="tz-card-title">' + esc(c.name) + '</div><div class="tz-muted">' + esc(c.place) + "</div></div>" +
-        '<span class="tz-badge ' + (c.status === "ok" ? "ok" : (c.status === "warn" ? "warn" : "info")) + '">' + esc(c.statusText) + "</span></div>" +
-        '<div class="tz-specs"><span><b>' + c.kw.nominal + " kW</b> app</span><span><b>" + c.kw.realista + " kW</b> reportado</span><span>" + esc(c.connector) + "</span></div>" +
-        '<p class="tz-card-text">' + esc(c.notes) + "</p></div>";
+        '<span class="tz-badge ' + (c.status === "ok" ? "ok" : (c.status === "warn" ? "warn" : (c.status === "bad" ? "bad" : "info"))) + '">' + esc(c.statusText) + "</span></div>" +
+        '<div class="tz-specs"><span><b>' + c.kw.nominal + " kW</b> app</span><span><b>" + c.kw.realista + " kW</b> " + (c.propio ? "mío" : "reportado") + "</span><span>" + esc(c.connector) + "</span>" + extra + "</div>" +
+        '<p class="tz-card-text">' + esc(c.notes) + "</p>" +
+        (c.miNota ? '<p class="tz-card-text"><b>Mi nota:</b> ' + esc(c.miNota) + "</p>" : "") +
+        (window.TESLA_ESTACIONES ? '<button type="button" class="tz-est-btn ghost" data-est-edit="' + esc(k) + '">Editar con mis datos</button>' + estacionFormHtml(k, c) : "") +
+        "</div>";
     }).join("");
+  }
+
+  function refrescarEstaciones() {
+    var box = document.querySelector("#tz-sub-cargadores .tz-cards");
+    if (box) box.innerHTML = chargersHtml();
+    renderResults();
+  }
+
+  function onEstacion(e) {
+    var E = window.TESLA_ESTACIONES;
+    if (!E) return;
+    var ed = e.target.closest ? e.target.closest("[data-est-edit]") : null;
+    if (ed) {
+      var f = ed.parentNode.querySelector("[data-est-form]");
+      if (f) f.hidden = !f.hidden;
+      return;
+    }
+    var rs = e.target.closest ? e.target.closest("[data-est-reset]") : null;
+    if (rs) { E.restaurar(rs.getAttribute("data-est-reset")); refrescarEstaciones(); }
+  }
+
+  function onEstacionSubmit(e) {
+    var form = e.target.closest ? e.target.closest("[data-est-form]") : null;
+    if (!form || !window.TESLA_ESTACIONES) return false;
+    e.preventDefault();
+    var v = {};
+    Array.prototype.forEach.call(form.elements, function (x) { if (x.name) v[x.name] = x.value; });
+    window.TESLA_ESTACIONES.guardar(form.getAttribute("data-est-form"), v);
+    refrescarEstaciones();
+    return true;
   }
 
   function candidatesHtml() {
@@ -857,7 +906,8 @@
       else onChange(e);
       onTodo(e);
     });
-    panel.addEventListener("click", function (e) { onClick(e); onSubnav(e); });
+    panel.addEventListener("click", function (e) { onClick(e); onSubnav(e); onEstacion(e); });
+    panel.addEventListener("submit", onEstacionSubmit);
     el("tz-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var input = el("tz-input");

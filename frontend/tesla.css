@@ -172,3 +172,13 @@ table.grid-table td.num, table.grid-table th.num { text-align: right; font-varia
 .tz-lessons { grid-column: 1 / -1; border-left: 3px solid var(--coral); }
 .tz-lessons ul { margin: 10px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
 .tz-lessons li { margin: 0 0 6px; }
+
+.tz-est-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.tz-est-form[hidden] { display: none; }
+.tz-est-form label { font-size: 12.5px; font-weight: 600; display: block; }
+.tz-est-form input, .tz-est-form select { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; margin-top: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; }
+.tz-est-wide, .tz-est-actions { grid-column: 1 / -1; }
+.tz-est-actions { display: flex; gap: 8px; }
+.tz-est-btn { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 9px; border: 0; background: var(--brand, #0A454A); color: #fff; cursor: pointer; margin-top: 10px; }
+.tz-est-btn.ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); }
+.tz-est-actions .tz-est-btn { margin-top: 0; }
