@@ -429,6 +429,119 @@ def _detect_pending(raw_group: str, members: list[dict]) -> bool:
     return any(kw in haystack for kw in PENDING_KEYWORDS)
 
 
+def parse_escenario(values: list[list[Any]]) -> dict[str, float]:
+    """La pestaña `Escenario` lista solo a quienes cambian: Persona | Noches.
+    Devuelve {nombre normalizado: noches}. Sin encabezado reconocible, vacío."""
+    header_idx, colmap, _ = _find_header_row(values, COL_NOMBRE)
+    if header_idx == -1 or not any(c in colmap for c in COL_NOCHES):
+        return {}
+    out: dict[str, float] = {}
+    for row in values[header_idx + 1 :]:
+        nombre = _cell(row, colmap, COL_NOMBRE)
+        raw = _cell(row, colmap, COL_NOCHES)
+        if nombre is None or str(nombre).strip() == "" or raw in (None, ""):
+            continue
+        out[_normalize(nombre)] = max(0.0, _to_number(raw))
+    return out
+
+
+def build_escenario(
+    cabana: dict, personas: list[dict], abonos: list[dict], cambios: dict[str, float]
+) -> dict | None:
+    """Reparto de la cabaña si cambian las noches de algunas personas (p. ej. quien
+    no viaja queda en 0). Lo abonado se mantiene; cada familia cubre sus noches al
+    nuevo valor por persona y noche, y lo que falta se reparte por noches."""
+    if not cambios:
+        return None
+    # Cada nombre de la pestaña se busca igual a uno de Personas o, si no, como nombre de pila
+    # único ("Sandra" -> "Sandra Arbelaez"). Lo que no coincide se avisa, no se ignora en silencio.
+    nombres_norm = [_normalize(p["nombre"]) for p in personas]
+    por_indice: dict[int, float] = {}
+    sin_coincidencia: list[str] = []
+    for clave, noches_nuevas in cambios.items():
+        exactos = [i for i, n in enumerate(nombres_norm) if n == clave]
+        if not exactos:
+            exactos = [i for i, n in enumerate(nombres_norm) if n.split(" ")[0] == clave]
+        if len(exactos) == 1:
+            por_indice[exactos[0]] = noches_nuevas
+        else:
+            sin_coincidencia.append(clave)
+    nuevas = []
+    for i, p in enumerate(personas):
+        noches = por_indice.get(i, p["noches"])
+        nuevas.append({**p, "nochesAntes": p["noches"], "noches": noches})
+    total_noches = sum(p["noches"] for p in nuevas)
+    if total_noches <= 0:
+        return None
+    tarifa = cabana["costoTotal"] / total_noches
+    noches_antes = sum(p["nochesAntes"] for p in nuevas)
+    tarifa_antes = cabana["costoTotal"] / noches_antes if noches_antes else 0.0
+    salen = [p["nombre"] for p in nuevas if p["noches"] < p["nochesAntes"]]
+
+    por_grupo: dict[str, list[dict]] = {}
+    for p in nuevas:
+        por_grupo.setdefault(p["grupo"], []).append(p)
+
+    personas_out, grupos_out = [], []
+    for raw_group, miembros in por_grupo.items():
+        noches_g = sum(m["noches"] for m in miembros)
+        debe_g = noches_g * tarifa
+        debe_antes = sum(m["nochesAntes"] for m in miembros) * tarifa_antes
+        pagado_g = sum(
+            a["valor"] for a in abonos if any(_names_match(a["nombre"], m["nombre"]) for m in miembros)
+        )
+        falta_g = max(0.0, debe_g - pagado_g)
+        falta_antes = max(0.0, debe_antes - pagado_g)
+        sobra_g = max(0.0, pagado_g - debe_g)
+        nombre_g = _derive_group_display_name(raw_group, miembros)
+        viajan = [m["nombre"] for m in miembros if m["noches"] > 0]
+        grupos_out.append({
+            "nombre": nombre_g,
+            "viajan": viajan,
+            "noches": int(noches_g),
+            "debe": _to_money_int(debe_g),
+            "pagado": _to_money_int(pagado_g),
+            "faltaOriginal": _to_money_int(falta_antes),  # lo que le faltaba con la cuota normal
+            "ajuste": _to_money_int(falta_g) - _to_money_int(falta_antes),  # extra (+) o menos (-) por la salida
+            "falta": _to_money_int(falta_g),
+            "sobra": _to_money_int(sobra_g),
+        })
+        # Lo que faltaba de la familia con la cuota normal lo cargan quienes siguen viajando:
+        # si queda uno solo, ve en su mensaje todo lo que faltaba de su casa.
+        noches_antes_viajan = sum(m["nochesAntes"] for m in miembros if m["noches"] > 0)
+        for m in miembros:
+            parte = m["noches"] / noches_g if noches_g else 0.0
+            parte_antes = (
+                m["nochesAntes"] / noches_antes_viajan if noches_antes_viajan and m["noches"] > 0 else 0.0
+            )
+            falta_p = _to_money_int(falta_g * parte)
+            falta_original_p = _to_money_int(falta_antes * parte_antes)
+            personas_out.append({
+                "nombre": m["nombre"],
+                "grupo": nombre_g,
+                "nochesAntes": m["nochesAntes"],
+                "noches": m["noches"],
+                "va": m["noches"] > 0,
+                "debe": _to_money_int(m["noches"] * tarifa),
+                "faltaOriginal": falta_original_p,  # su parte de lo que faltaba con la cuota normal
+                "ajuste": falta_p - falta_original_p,  # extra (+) o descuento (-) por la salida
+                "falta": falta_p,
+            })
+    return {
+        "tarifaNoche": _to_money_int(tarifa),
+        "tarifaOriginal": _to_money_int(tarifa_antes),
+        "nochesTotales": int(total_noches),
+        "costoTotal": cabana["costoTotal"],
+        "personasQueVan": sum(1 for p in personas_out if p["va"]),
+        "salen": salen,
+        "sinCoincidencia": sin_coincidencia,
+        "faltaOriginalTotal": sum(g["faltaOriginal"] for g in grupos_out),
+        "faltaTotal": _to_money_int(sum(g["falta"] for g in grupos_out)),
+        "grupos": grupos_out,
+        "personas": personas_out,
+    }
+
+
 def _names_match(a: str, b: str) -> bool:
     return _normalize(a) == _normalize(b) and _normalize(a) != ""
 
@@ -584,6 +697,14 @@ def build_summary(
             cuotas_hoja = parse_cuotas(tab_values)
             break
 
+    # Escenario de contingencia: pestaña `Escenario` (Persona | Noches) con quienes cambian.
+    cambios: dict[str, float] = {}
+    for title, tab_values in (extra_sheets or {}).items():
+        if _normalize(title) == "escenario":
+            cambios = parse_escenario(tab_values)
+            break
+    escenario = build_escenario(cabana, personas, abonos, cambios)
+
     # Per-person detail - the full "Personas" tab, individually granular
     # (unlike `grupos` below, which rolls this up per family group).
     personas_out = []
@@ -703,6 +824,7 @@ def build_summary(
         },
         "grupos": grupos_out,
         "personas": personas_out,
+        "escenario": escenario,
         "abonos": abonos_out,
         "gastos": gastos_out,
         "ultimosGastos": gastos_out[:gastos_recent_limit],
@@ -715,6 +837,7 @@ def build_summary(
         "extra": {
             title: {"grid": _trim_grid(values)}
             for title, values in (extra_sheets or {}).items()
+            if _normalize(title) != "escenario"  # se muestra como `escenario`, no como tabla cruda
         },
         "actualizado": datetime.now(timezone.utc).isoformat(),
     }
