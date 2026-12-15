@@ -65,7 +65,11 @@ class EscenarioTest(unittest.TestCase):
             self.assertEqual(x["falta"], x["faltaOriginal"] + x["ajuste"])
         # Juanjo: su parte original era 1/3 de lo que le faltaba al grupo; ahora paga lo que resta al grupo
         self.assertEqual(p["Juanjo"]["falta"], 1_100_000)
-        self.assertGreater(p["Juanjo"]["faltaOriginal"], 0)
+        # Juanjo es el único que viaja de su casa: ve todo lo que le faltaba a la casa (3 x 6 noches)
+        g = {x["nombre"]: x for x in e["grupos"]}
+        self.assertEqual(p["Juanjo"]["faltaOriginal"], g["Sandra"]["faltaOriginal"])
+        self.assertEqual(p["Juanjo"]["ajuste"], p["Juanjo"]["falta"] - g["Sandra"]["faltaOriginal"])
+        self.assertEqual(p["Sandra"]["faltaOriginal"], 0)
         self.assertGreater(p["Diana"]["ajuste"], 0)
 
     def test_acepta_el_nombre_de_pila_si_es_unico_y_avisa_si_no_coincide(self):

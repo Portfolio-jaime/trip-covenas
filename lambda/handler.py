@@ -506,10 +506,14 @@ def build_escenario(
             "falta": _to_money_int(falta_g),
             "sobra": _to_money_int(sobra_g),
         })
-        noches_antes_g = sum(m["nochesAntes"] for m in miembros)
+        # Lo que faltaba de la familia con la cuota normal lo cargan quienes siguen viajando:
+        # si queda uno solo, ve en su mensaje todo lo que faltaba de su casa.
+        noches_antes_viajan = sum(m["nochesAntes"] for m in miembros if m["noches"] > 0)
         for m in miembros:
             parte = m["noches"] / noches_g if noches_g else 0.0
-            parte_antes = m["nochesAntes"] / noches_antes_g if noches_antes_g else 0.0
+            parte_antes = (
+                m["nochesAntes"] / noches_antes_viajan if noches_antes_viajan and m["noches"] > 0 else 0.0
+            )
             falta_p = _to_money_int(falta_g * parte)
             falta_original_p = _to_money_int(falta_antes * parte_antes)
             personas_out.append({
