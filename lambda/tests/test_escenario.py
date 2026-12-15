@@ -58,6 +58,25 @@ class EscenarioTest(unittest.TestCase):
         self.assertEqual(g["Sandra"]["viajan"], ["Juanjo"])
         self.assertEqual(e["tarifaOriginal"], round(7_500_000 / 42))
 
+    def test_por_persona_separa_lo_original_y_el_ajuste(self):
+        e = resumen(ESC)["escenario"]
+        p = {x["nombre"]: x for x in e["personas"]}
+        for x in e["personas"]:
+            self.assertEqual(x["falta"], x["faltaOriginal"] + x["ajuste"])
+        # Juanjo: su parte original era 1/3 de lo que le faltaba al grupo; ahora paga lo que resta al grupo
+        self.assertEqual(p["Juanjo"]["falta"], 1_100_000)
+        self.assertGreater(p["Juanjo"]["faltaOriginal"], 0)
+        self.assertGreater(p["Diana"]["ajuste"], 0)
+
+    def test_acepta_el_nombre_de_pila_si_es_unico_y_avisa_si_no_coincide(self):
+        pers = [PERS[0], *[list(r) for r in PERS[1:]]]
+        pers[4][0] = "Sandra Arbelaez"  # como figura en la hoja real
+        data = handler.build_summary(CABANA, pers, ABON, [["Fecha", "Quién pagó", "Categoría", "Descripción", "Valor"]],
+                                     {"Escenario": [["Persona", "Noches"], ["Sandra", 0], ["Ruben", 0], ["Nadie", 0]]})
+        e = data["escenario"]
+        self.assertEqual(e["salen"], ["Sandra Arbelaez", "Ruben"])
+        self.assertEqual(e["sinCoincidencia"], ["nadie"])
+
     def test_la_pestana_cruda_no_se_muestra_como_extra(self):
         self.assertNotIn("Escenario", resumen(ESC)["extra"])
 

@@ -453,9 +453,22 @@ def build_escenario(
     nuevo valor por persona y noche, y lo que falta se reparte por noches."""
     if not cambios:
         return None
+    # Cada nombre de la pestaña se busca igual a uno de Personas o, si no, como nombre de pila
+    # único ("Sandra" -> "Sandra Arbelaez"). Lo que no coincide se avisa, no se ignora en silencio.
+    nombres_norm = [_normalize(p["nombre"]) for p in personas]
+    por_indice: dict[int, float] = {}
+    sin_coincidencia: list[str] = []
+    for clave, noches_nuevas in cambios.items():
+        exactos = [i for i, n in enumerate(nombres_norm) if n == clave]
+        if not exactos:
+            exactos = [i for i, n in enumerate(nombres_norm) if n.split(" ")[0] == clave]
+        if len(exactos) == 1:
+            por_indice[exactos[0]] = noches_nuevas
+        else:
+            sin_coincidencia.append(clave)
     nuevas = []
-    for p in personas:
-        noches = cambios.get(_normalize(p["nombre"]), p["noches"])
+    for i, p in enumerate(personas):
+        noches = por_indice.get(i, p["noches"])
         nuevas.append({**p, "nochesAntes": p["noches"], "noches": noches})
     total_noches = sum(p["noches"] for p in nuevas)
     if total_noches <= 0:
@@ -493,8 +506,12 @@ def build_escenario(
             "falta": _to_money_int(falta_g),
             "sobra": _to_money_int(sobra_g),
         })
+        noches_antes_g = sum(m["nochesAntes"] for m in miembros)
         for m in miembros:
             parte = m["noches"] / noches_g if noches_g else 0.0
+            parte_antes = m["nochesAntes"] / noches_antes_g if noches_antes_g else 0.0
+            falta_p = _to_money_int(falta_g * parte)
+            falta_original_p = _to_money_int(falta_antes * parte_antes)
             personas_out.append({
                 "nombre": m["nombre"],
                 "grupo": nombre_g,
@@ -502,7 +519,9 @@ def build_escenario(
                 "noches": m["noches"],
                 "va": m["noches"] > 0,
                 "debe": _to_money_int(m["noches"] * tarifa),
-                "falta": _to_money_int(falta_g * parte),
+                "faltaOriginal": falta_original_p,  # su parte de lo que faltaba con la cuota normal
+                "ajuste": falta_p - falta_original_p,  # extra (+) o descuento (-) por la salida
+                "falta": falta_p,
             })
     return {
         "tarifaNoche": _to_money_int(tarifa),
@@ -511,6 +530,7 @@ def build_escenario(
         "costoTotal": cabana["costoTotal"],
         "personasQueVan": sum(1 for p in personas_out if p["va"]),
         "salen": salen,
+        "sinCoincidencia": sin_coincidencia,
         "faltaOriginalTotal": sum(g["faltaOriginal"] for g in grupos_out),
         "faltaTotal": _to_money_int(sum(g["falta"] for g in grupos_out)),
         "grupos": grupos_out,

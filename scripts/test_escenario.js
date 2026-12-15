@@ -1,4 +1,4 @@
-// Prueba de los mensajes de escenario.js (sin DOM).
+// Prueba de los mensajes por persona de escenario.js (sin DOM).
 const fs = require("fs"), vm = require("vm"), assert = require("assert");
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync("frontend/escenario.js", "utf8"), ctx);
@@ -6,25 +6,25 @@ const E = ctx.ESCENARIO;
 const e = {
   tarifaNoche: 100000, tarifaOriginal: 86207, nochesTotales: 75, personasQueVan: 13, faltaTotal: 1669432, faltaOriginalTotal: 1669449,
   salen: ["Sandra", "Ruben"],
-  grupos: [
-    { nombre: "Ana", viajan: ["Ana", "Isabella", "Jhon"], noches: 18, debe: 1800000, pagado: 1034000, faltaOriginal: 517724, ajuste: 248276, falta: 766000, sobra: 0 },
-    { nombre: "Sandra", viajan: ["Juanjo"], noches: 6, debe: 600000, pagado: 400000, faltaOriginal: 1151724, ajuste: -951724, falta: 200000, sobra: 0 },
-    { nombre: "Fuera", viajan: [], noches: 0, debe: 0, pagado: 0, faltaOriginal: 0, ajuste: 0, falta: 0, sobra: 0 }
+  grupos: [{ nombre: "Ana", sobra: 0 }, { nombre: "Sandra", sobra: 0 }],
+  personas: [
+    { nombre: "Isabella", grupo: "Ana", nochesAntes: 6, noches: 6, va: true, debe: 600000, faltaOriginal: 172575, ajuste: 82759, falta: 255334 },
+    { nombre: "Juanjo", grupo: "Sandra", nochesAntes: 6, noches: 6, va: true, debe: 600000, faltaOriginal: 383908, ajuste: -183908, falta: 200000 },
+    { nombre: "Sandra", grupo: "Sandra", nochesAntes: 6, noches: 0, va: false, debe: 0, faltaOriginal: 383908, ajuste: -383908, falta: 0 }
   ]
 };
-const m = E.mensaje(e.grupos[0], e);
-assert.ok(m.includes("Hola Ana, Isabella y Jhon"), m);
-assert.ok(m.includes("por la salida de Sandra y Ruben") || m.includes("salida de Sandra y Ruben"), m);
-assert.ok(/cuota original: \$517[.,]724/.test(m), m);
-assert.ok(/Pago extra por la salida: \$248[.,]276/.test(m), m);
-assert.ok(/Total a consignar: \$766[.,]000/.test(m), m);
-assert.ok(/\$255[.,]333 c\/u/.test(m), m);
-const j = E.mensaje(e.grupos[1], e);
-assert.ok(j.includes("Hola Juanjo"), j);
-assert.ok(/Descuento por la salida: -\$951[.,]724/.test(j), j);
+const m = E.mensaje(e.personas[0], e);
+assert.ok(m.includes("Hola Isabella"), m);
+assert.ok(m.includes("salida de Sandra y Ruben"), m);
+assert.ok(/tu cuota original: \$172[.,]575/.test(m), m);
+assert.ok(/Pago extra por la salida: \$82[.,]759/.test(m), m);
+assert.ok(/Total a consignar: \$255[.,]334/.test(m), m);
+const j = E.mensaje(e.personas[1], e);
+assert.ok(/Descuento por la salida: -\$183[.,]908/.test(j), j);
 assert.ok(/Total a consignar: \$200[.,]000/.test(j), j);
-assert.ok(!/c\/u/.test(j), j);
-assert.strictEqual(E.mensajes(e).length, 2);
-const alDia = E.mensaje({ ...e.grupos[0], falta: 0, sobra: 5000 }, e);
+const ms = E.mensajes(e);
+assert.strictEqual(ms.length, 2);
+assert.ok(!ms.some(x => x.nombre === "Sandra"));
+const alDia = E.mensaje({ ...e.personas[0], falta: 0 }, { ...e, grupos: [{ nombre: "Ana", sobra: 5000 }] });
 assert.ok(alDia.includes("al día") && /a favor/.test(alDia));
 console.log("ok");
