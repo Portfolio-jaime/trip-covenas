@@ -52,6 +52,7 @@ jobs:
             -r lambda/requirements.txt \
             -t infra/build/package
           cp lambda/handler.py infra/build/package/handler.py
+          cp lambda/chat.py infra/build/package/chat.py
 
       - name: terraform fmt
         run: terraform fmt -check -recursive
