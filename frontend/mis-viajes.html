@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis viajes · Mi Tesla</title>
+<meta name="description" content="Registra cuánta batería gastas por tramo en tu Tesla y recalibra el consumo del planificador con tus propios datos.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0E5C63">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="mi-tesla.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">🌊</span> <span>Coveñas 2026–27</span></a>
+    <nav aria-label="Principal">
+      <a href="index.html">Inicio</a>
+      <a href="cuentas.html">Cuentas</a>
+      <a href="mi-tesla.html" aria-current="page">Mi Tesla</a>
+      <a href="tesla.html">Ruta Tesla</a>
+      <a href="viaje.html">Día de viaje</a>
+      <a href="comida.html">Comida</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap mt" id="main">
+  <section class="mt-hero">
+    <span class="mt-eyebrow">📈 Mis viajes</span>
+    <h1>Registra cada tramo</h1>
+    <p>Anota con cuánta batería sales y con cuánta llegas. Con 2 o más tramos te sugiero cuánto ajustar el consumo del planificador.</p>
+    <div class="mt-cta"><a class="mt-btn ghost" href="mi-tesla.html">← Mi Tesla</a></div>
+  </section>
+
+  <div class="mt-h"><h2>Nuevo tramo</h2><small>se guarda en este celular</small></div>
+  <section class="mt-panel">
+    <form class="mt-form cols3" id="v-form">
+      <label>Fecha<input id="v-fecha" type="date" required></label>
+      <label>Desde<select id="v-desde"></select></label>
+      <label>Hasta<select id="v-hasta"></select></label>
+      <label>Sales con (%)<input id="v-sale" type="number" inputmode="decimal" min="1" max="100" step="1" required></label>
+      <label>Llegas con (%)<input id="v-llega" type="number" inputmode="decimal" min="0" max="99" step="1" required></label>
+      <label>Velocidad media (km/h)<input id="v-vel" type="number" inputmode="numeric" min="30" max="160" step="1" placeholder="Opcional"></label>
+      <label>Clima<select id="v-clima"></select></label>
+      <label>Personas<input id="v-pers" type="number" inputmode="numeric" min="1" max="8" step="1" value="5"></label>
+      <label class="mt-wide">Nota<input id="v-nota" maxlength="200" placeholder="Ej. fila en Fátima, lluvia en Caucasia"></label>
+      <div class="mt-actions mt-wide">
+        <button type="submit" class="mt-btn primary">Guardar tramo</button>
+        <span class="mt-msg" id="v-msg" role="status"></span>
+      </div>
+    </form>
+  </section>
+
+  <div class="mt-h"><h2>Recalibración</h2></div>
+  <div id="v-sug" class="mt-sug neutral" role="status"></div>
+  <div class="mt-actions" style="margin-top:10px"><button type="button" class="mt-btn primary" id="v-aplicar" hidden>Aplicar al planificador</button></div>
+
+  <div class="mt-h"><h2>Mis tramos</h2><small id="v-count"></small></div>
+  <div class="mt-list" id="v-list"></div>
+
+  <div class="mt-h"><h2>Copia de seguridad</h2><small>para pasar los datos a otro celular</small></div>
+  <section class="mt-panel">
+    <div class="mt-io">
+      <button type="button" class="mt-btn primary" id="v-exp" style="background:var(--brand);color:#fff">Copiar mis datos</button>
+      <button type="button" class="mt-btn ghost" id="v-imp" style="color:var(--ink-soft);border-color:var(--line)">Importar</button>
+    </div>
+    <div class="mt-form" style="margin-top:10px"><label class="mt-wide">Pega aquí para importar<textarea id="v-io" placeholder="Texto copiado con 'Copiar mis datos'"></textarea></label></div>
+  </section>
+
+  <p class="mt-foot">Las estimaciones mejoran con tramos reales. La pantalla del Tesla manda el día del viaje.</p>
+</main>
+
+<script src="tesla-data.js"></script>
+<script src="tesla-config.js"></script>
+<script src="tesla-viajes.js"></script>
+<script src="mis-viajes.js"></script>
+</body>
+</html>
