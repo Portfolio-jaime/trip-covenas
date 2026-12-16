@@ -60,12 +60,12 @@
       <div class="stat-card"><p class="k">Costo total viaje</p><p class="v" id="stat-total">—</p></div>
       <div class="stat-card"><p class="k">Recaudado</p><p class="v ocean" id="stat-abonado">—</p></div>
       <div class="stat-card"><p class="k">Falta por recaudar</p><p class="v coral" id="stat-pendiente">—</p></div>
-      <div class="stat-card"><p class="k">Falta cabaña / persona</p><p class="v" id="stat-persona">—</p></div>
+      <div class="stat-card"><p class="k" id="stat-persona-k">Falta cabaña / persona</p><p class="v" id="stat-persona">—</p></div>
     </div>
 
     <section class="block">
       <div class="section-head">
-        <h2>Balance por grupo</h2>
+        <h2 id="h-balance">Balance por grupo</h2>
         <button type="button" class="share-btn" id="share-whatsapp" disabled>📋 Copiar para WhatsApp</button>
       </div>
       <div class="balance-list" id="balance-list">
@@ -597,7 +597,7 @@
     var label = btn.textContent;
     btn.disabled = false;
     btn.onclick = function () {
-      var text = buildWhatsappText(data);
+      var text = data.escenario ? window.ESCENARIO.resumenTexto(data.escenario) : buildWhatsappText(data);
       // En el celular abre el menú de compartir (WhatsApp directo); en el computador, copia.
       if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
         navigator.share({ text: text }).catch(function () {});
@@ -611,6 +611,23 @@
         setTimeout(function () { btn.textContent = label; }, 2500);
       });
     };
+  }
+
+  // Si hay escenario (alguien dejó de viajar), Resumen y Personas van por persona, con la
+  // cuota original y la contingente separadas, en vez del balance por familia.
+  function renderContingencia(data) {
+    var e = data.escenario;
+    if (!e) return;
+    var extras = {};
+    (data.personas || []).forEach(function (p) { extras[p.nombre] = p; });
+    document.getElementById("h-balance").textContent = "Cuota por persona";
+    window.ESCENARIO.cuotas(document.getElementById("balance-list"), e, extras);
+    window.ESCENARIO.cuotas(document.getElementById("personas-list"), e, extras);
+    var seis = e.personas.filter(function (p) { return p.va && p.noches === data.cabaña.noches; })[0];
+    if (seis) {
+      document.getElementById("stat-persona-k").textContent = "Cuota contingente / persona";
+      document.getElementById("stat-persona").textContent = fmt(seis.cuotaContingente);
+    }
   }
 
   // ---------------- Assemble ----------------
@@ -639,6 +656,7 @@
     renderLedger("abonos-full", data.abonos || [],
       "Aún no se han registrado abonos.", abonoRowHtml);
 
+    renderContingencia(data);
     renderExtraTabs(data.extra || {});
     var tabEsc = document.querySelector('.tab-btn[data-tab="contingencia"]');
     if (data.escenario) { tabEsc.hidden = false; window.ESCENARIO.render(document.getElementById("escenario-box"), data.escenario); }

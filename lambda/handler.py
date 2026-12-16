@@ -446,7 +446,8 @@ def parse_escenario(values: list[list[Any]]) -> dict[str, float]:
 
 
 def build_escenario(
-    cabana: dict, personas: list[dict], abonos: list[dict], cambios: dict[str, float]
+    cabana: dict, personas: list[dict], abonos: list[dict], cambios: dict[str, float],
+    cuotas_hoja: dict[str, dict] | None = None,
 ) -> dict | None:
     """Reparto de la cabaña si cambian las noches de algunas personas (p. ej. quien
     no viaja queda en 0). Lo abonado se mantiene; cada familia cubre sus noches al
@@ -482,51 +483,67 @@ def build_escenario(
     for p in nuevas:
         por_grupo.setdefault(p["grupo"], []).append(p)
 
-    personas_out, grupos_out = [], []
+    detalle: dict[int, dict] = {}
+    grupos_out = []
     for raw_group, miembros in por_grupo.items():
-        noches_g = sum(m["noches"] for m in miembros)
-        debe_g = noches_g * tarifa
-        debe_antes = sum(m["nochesAntes"] for m in miembros) * tarifa_antes
+        nombre_g = _derive_group_display_name(raw_group, miembros)
         pagado_g = sum(
             a["valor"] for a in abonos if any(_names_match(a["nombre"], m["nombre"]) for m in miembros)
         )
-        falta_g = max(0.0, debe_g - pagado_g)
-        falta_antes = max(0.0, debe_antes - pagado_g)
-        sobra_g = max(0.0, pagado_g - debe_g)
-        nombre_g = _derive_group_display_name(raw_group, miembros)
-        viajan = [m["nombre"] for m in miembros if m["noches"] > 0]
-        grupos_out.append({
-            "nombre": nombre_g,
-            "viajan": viajan,
-            "noches": int(noches_g),
-            "debe": _to_money_int(debe_g),
-            "pagado": _to_money_int(pagado_g),
-            "faltaOriginal": _to_money_int(falta_antes),  # lo que le faltaba con la cuota normal
-            "ajuste": _to_money_int(falta_g) - _to_money_int(falta_antes),  # extra (+) o menos (-) por la salida
-            "falta": _to_money_int(falta_g),
-            "sobra": _to_money_int(sobra_g),
-        })
-        # Lo que faltaba de la familia con la cuota normal lo cargan quienes siguen viajando:
-        # si queda uno solo, ve en su mensaje todo lo que faltaba de su casa.
-        noches_antes_viajan = sum(m["nochesAntes"] for m in miembros if m["noches"] > 0)
+        # Quien sigue viajando, con su cuota normal y, aparte, la contingente (lo que sube o baja).
+        viajan = [m for m in miembros if m["noches"] > 0]
+        principal = next(
+            (m for m in viajan if (cuotas_hoja or {}).get(_normalize(m["nombre"]), {}).get("principal")),
+            viajan[0] if viajan else None,
+        )
+        orden = sorted(viajan, key=lambda m: m is not principal)  # principal primero; el resto, en orden
+        filas = {}
+        for m in viajan:
+            original = _to_money_int(m["nochesAntes"] * tarifa_antes)
+            total = _to_money_int(m["noches"] * tarifa)
+            directo = sum(a["valor"] for a in abonos if _names_match(a["nombre"], m["nombre"]))
+            filas[id(m)] = {
+                "cuotaOriginal": original,
+                "cuotaContingente": total - original,
+                "abonoOriginal": min(_to_money_int(directo), original),  # primero a quien pagó
+                "abonoContingente": 0,
+            }
+        # Lo que sobra de la familia (incluido lo que abonó quien ya no viaja): primero a las
+        # cuotas originales pendientes y después a las contingentes.
+        sobra = _to_money_int(pagado_g) - sum(f["abonoOriginal"] for f in filas.values())
+        for cuota, abono in (("cuotaOriginal", "abonoOriginal"), ("cuotaContingente", "abonoContingente")):
+            for m in orden:
+                f = filas[id(m)]
+                parte = max(0, min(sobra, f[cuota] - f[abono]))
+                f[abono] += parte
+                sobra -= parte
+
         for m in miembros:
-            parte = m["noches"] / noches_g if noches_g else 0.0
-            parte_antes = (
-                m["nochesAntes"] / noches_antes_viajan if noches_antes_viajan and m["noches"] > 0 else 0.0
-            )
-            falta_p = _to_money_int(falta_g * parte)
-            falta_original_p = _to_money_int(falta_antes * parte_antes)
-            personas_out.append({
+            f = filas.get(id(m), {"cuotaOriginal": 0, "cuotaContingente": 0, "abonoOriginal": 0, "abonoContingente": 0})
+            falta_o = max(0, f["cuotaOriginal"] - f["abonoOriginal"])
+            falta_c = max(0, f["cuotaContingente"] - f["abonoContingente"])
+            detalle[id(m)] = {
                 "nombre": m["nombre"],
                 "grupo": nombre_g,
                 "nochesAntes": m["nochesAntes"],
                 "noches": m["noches"],
                 "va": m["noches"] > 0,
-                "debe": _to_money_int(m["noches"] * tarifa),
-                "faltaOriginal": falta_original_p,  # su parte de lo que faltaba con la cuota normal
-                "ajuste": falta_p - falta_original_p,  # extra (+) o descuento (-) por la salida
-                "falta": falta_p,
-            })
+                "principal": m is principal,
+                **f,
+                "faltaOriginal": falta_o,
+                "faltaContingente": falta_c,
+                "falta": falta_o + falta_c,
+            }
+        mias = [detalle[id(m)] for m in miembros]
+        grupos_out.append({
+            "nombre": nombre_g,
+            "viajan": [m["nombre"] for m in viajan],
+            "pagado": _to_money_int(pagado_g),
+            "falta": sum(x["falta"] for x in mias),
+            "sobra": max(0, sobra),
+        })
+
+    personas_out = [detalle[id(p)] for p in nuevas]  # en el orden de Personas, no por familia
     return {
         "tarifaNoche": _to_money_int(tarifa),
         "tarifaOriginal": _to_money_int(tarifa_antes),
@@ -535,8 +552,9 @@ def build_escenario(
         "personasQueVan": sum(1 for p in personas_out if p["va"]),
         "salen": salen,
         "sinCoincidencia": sin_coincidencia,
-        "faltaOriginalTotal": sum(g["faltaOriginal"] for g in grupos_out),
-        "faltaTotal": _to_money_int(sum(g["falta"] for g in grupos_out)),
+        "faltaOriginalTotal": sum(p["faltaOriginal"] for p in personas_out),
+        "faltaContingenteTotal": sum(p["faltaContingente"] for p in personas_out),
+        "faltaTotal": sum(p["falta"] for p in personas_out),
         "grupos": grupos_out,
         "personas": personas_out,
     }
@@ -703,7 +721,7 @@ def build_summary(
         if _normalize(title) == "escenario":
             cambios = parse_escenario(tab_values)
             break
-    escenario = build_escenario(cabana, personas, abonos, cambios)
+    escenario = build_escenario(cabana, personas, abonos, cambios, cuotas_hoja)
 
     # Per-person detail - the full "Personas" tab, individually granular
     # (unlike `grupos` below, which rolls this up per family group).
