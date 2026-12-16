@@ -505,12 +505,13 @@ def build_escenario(
             filas[id(m)] = {
                 "cuotaOriginal": original,
                 "cuotaContingente": total - original,
-                "abonoOriginal": min(_to_money_int(directo), original),  # primero a quien pagó
-                "abonoContingente": 0,
+                # lo que pagó cubre primero sus dos cuotas: la original y luego la contingente
+                "abonoOriginal": min(_to_money_int(directo), original),
+                "abonoContingente": max(0, min(_to_money_int(directo) - original, total - original)),
             }
         # Lo que sobra de la familia (incluido lo que abonó quien ya no viaja): primero a las
         # cuotas originales pendientes y después a las contingentes.
-        sobra = _to_money_int(pagado_g) - sum(f["abonoOriginal"] for f in filas.values())
+        sobra = _to_money_int(pagado_g) - sum(f["abonoOriginal"] + f["abonoContingente"] for f in filas.values())
         for cuota, abono in (("cuotaOriginal", "abonoOriginal"), ("cuotaContingente", "abonoContingente")):
             for m in orden:
                 f = filas[id(m)]

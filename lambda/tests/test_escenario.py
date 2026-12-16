@@ -56,6 +56,14 @@ class EscenarioTest(unittest.TestCase):
         self.assertEqual(p["Andrés"]["abonoContingente"], 0)
         self.assertEqual(p["Diana"]["abonoOriginal"], 0)
 
+    def test_lo_que_paga_alguien_cubre_su_contingente_antes_que_la_del_principal(self):
+        abonos = ABON + [[46002, "Diana", "Andrés", "Abono", 1_500_000]]
+        data = handler.build_summary(CABANA, PERS, abonos, [["Fecha", "Quién pagó", "Categoría", "Descripción", "Valor"]],
+                                     {"Escenario": ESC})
+        p = {x["nombre"]: x for x in data["escenario"]["personas"]}
+        self.assertEqual(p["Diana"]["falta"], 0)  # pagó lo suyo completo
+        self.assertEqual(p["Diana"]["abonoContingente"], 1_500_000 - ORIGINAL)
+
     def test_las_personas_van_en_el_orden_de_la_hoja_y_los_totales_cuadran(self):
         e = resumen(ESC)["escenario"]
         self.assertEqual([x["nombre"] for x in e["personas"]], [r[0] for r in PERS[1:]])
