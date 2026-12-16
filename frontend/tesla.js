@@ -447,7 +447,8 @@
   var OUTLETS = {
     "110": { label: "Toma normal 110 V (cargador portátil, ~1,3 kW)", kw: 1.3 },
     "220": { label: "Toma 220 V (~3,5 kW)", kw: 3.5 },
-    "220b": { label: "Toma 220 V reforzada / Wall Connector (~7 kW)", kw: 7 }
+    "220b": { label: "Toma 220 V reforzada / Wall Connector (~7 kW)", kw: 7 },
+    "nema": { label: "NEMA 14-50 o 10-50 con su adaptador (220 V · 32 A, ~7 kW)", kw: 7 }
   };
 
   function cabanaHtml() {

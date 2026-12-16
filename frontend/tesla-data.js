@@ -179,7 +179,7 @@ window.TESLA_DATA = {
 
   // Puntos para investigar. Nada de esto está confirmado.
   candidates: [
-    { name: "Botánico Hotel y Spa (Caucasia) · respaldo si falla Fátima", text: "Recomendado en el grupo. Un viajero cargó a 220 V (toma NEMA 10-50, tipo estufa) y también hay 110 V; llevar el adaptador de 220 V del cargador portátil. WhatsApp/tel. +57 312 2094960. Sin verificar: llamar antes del viaje. Queda 18 km antes de Fátima en la ida (y después en el regreso)." },
+    { name: "Botánico Hotel y Spa (Caucasia) · respaldo si falla Fátima", text: "Recomendado en el grupo. Un viajero cargó a 220 V (toma NEMA 10-50, tipo estufa) y también hay 110 V; llevar el adaptador NEMA 10-50 (el 14-50 no entra en esa toma). WhatsApp/tel. +57 312 2094960. Sin verificar: llamar antes del viaje. Queda 18 km antes de Fátima en la ida (y después en el regreso)." },
     { name: "Cabaña #2, Condominio Victoria Real", text: "Confirmar con la propietaria si hay toma 110 V / 220 V. Define si el regreso es tranquilo. Pide fotos del tablero y distancia del parqueadero." },
     { name: "Hoteles en Caucasia, Zaragoza, Segovia o Remedios", text: "Airbnb y Booking tienen filtro de 'cargador para vehículo eléctrico'. Un Tipo 2 de 7–11 kW durante una comida o noche sirve de respaldo en el tramo de ~300 km sin rápido." },
     { name: "Rincón del Mar y San Antero", text: "Un conductor cargó a 220 V en la casa de unos amigos en Balsillas (enchufe del fogón) y ofreció conseguir quién deje cargar a otros. Sin cargador público reportado ahí. Pregunta a la cabaña por una toma de 220 V; sin ella, el plan depende de Montería." },
@@ -195,7 +195,7 @@ window.TESLA_DATA = {
     "Mi plan, regreso: salir de Fátima al 100% y no pasar de 90 km/h hasta Popalito.",
     "Confirmar el horario de MubOn La Castellana: en el regreso se llega hacia las 6 a. m.",
     "Cargar al 100% en casa o en Popalito antes de la salida larga (ABRP/Tesla recalculan desde ahí).",
-    "Llevar adaptador CCS1→CCS2 / convertidor (en Doilgas el CCS2 falló una vez) y el cargador portátil para toma normal.",
+    "Llevar adaptador CCS1→CCS2 / convertidor (en Doilgas el CCS2 falló una vez) y el cargador portátil para toma normal, con los adaptadores NEMA 14-50 y 10-50.",
     "Instalar y registrar: app Terpel, MubOn, PlugShare, Electromaps y ABRP. Tarjeta física de EPM por si acaso.",
     "El día anterior, preguntar en el grupo 'Viajes' si Fátima y Popalito están funcionando.",
     "La vía nueva (Autopista al Río Magdalena) no sale en el mapa del Tesla: avisa en rojo que no alcanza aunque sí alcance. Guiarse con Waze o Google Maps y usar el % real de batería.",

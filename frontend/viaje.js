@@ -410,7 +410,7 @@
   var LISTA = [
     { k: "grupo", tesla: true, t: "El 28: preguntar en el grupo si Popalito y Fátima funcionan" },
     { k: "mubon", tesla: true, t: "Confirmar el horario de MubOn La Castellana (al regreso se llega hacia las 6 a. m.)" },
-    { k: "hotel", tesla: true, t: "Llamar al Botánico Hotel y Spa (Caucasia): respaldo con toma de 220 V" },
+    { k: "hotel", tesla: true, t: "Llamar al Botánico Hotel y Spa (Caucasia): respaldo con toma de 220 V (confirmar si es NEMA 10-50)" },
     { k: "apps", tesla: true, t: "Apps de Terpel y MubOn instaladas y con la cuenta lista" },
     { k: "adaptadores", tesla: true, t: "Adaptador CCS1/CCS2 y cargador portátil para 220 V" },
     { k: "toma", tesla: true, t: "Preguntar si la cabaña tiene toma para cargar" },
