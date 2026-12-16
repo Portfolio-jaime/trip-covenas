@@ -63,8 +63,22 @@
     <a class="mt-card" href="tesla.html"><div class="mt-ico" aria-hidden="true">🧭</div><b>Planificador de ruta</b><span class="d">Planes A–E de ida y R1–R3 de regreso, con paradas, tiempos y qué pasa si un cargador falla.</span><span class="mt-go">Abrir →</span></a>
     <a class="mt-card" href="viaje.html#copiloto"><div class="mt-ico" aria-hidden="true">🔋</div><b>Copiloto de batería</b><span class="d">En carretera: escribe tu % y te dice hasta cuánto cargar en la próxima parada.</span><span class="mt-go">Abrir →</span></a>
     <a class="mt-card" href="tesla.html#cargadores"><div class="mt-ico" aria-hidden="true">🔌</div><b>Estaciones</b><span class="d">Cargadores con kW reales, fallas reportadas y respaldos. Edítalos con lo que veas.</span><span class="mt-go">Abrir →</span></a>
+    <a class="mt-card" href="#kit"><div class="mt-ico" aria-hidden="true">🧰</div><b>Mi kit de carga</b><span class="d">Tus adaptadores (110 V, NEMA 14-50 y 10-50) y en qué lugares sirven.</span><span class="mt-go">Abrir →</span></a>
     <a class="mt-card" href="mis-viajes.html"><div class="mt-ico" aria-hidden="true">📈</div><b>Mis viajes</b><span class="d">Registra cuánto gastaste por tramo y recalibra el consumo con tus datos.</span><span class="mt-go">Abrir →</span></a>
   </section>
+
+  <div class="mt-h" id="kit"><h2>Mi kit de carga</h2><small>dónde puedo cargar con lo que llevo</small></div>
+  <section class="mt-panel" aria-label="Mi equipo de carga">
+    <div class="mt-checks" id="kit-equipo"></div>
+    <div class="mt-form">
+      <label>Batería al llegar (%)<input id="kit-desde" type="number" inputmode="numeric" min="0" max="100" value="45"></label>
+    </div>
+  </section>
+  <div class="mt-list mt-gap" id="kit-lugares"></div>
+  <form class="mt-panel mt-form mt-gap" id="kit-add">
+    <label class="mt-wide">Añadir lugar<input id="kit-nombre" type="text" maxlength="60" placeholder="Ej. finca en San Antero"></label>
+    <div class="mt-actions"><button type="submit" class="mt-btn primary">Añadir</button><span class="mt-msg" id="kit-msg" role="status"></span></div>
+  </form>
 
   <div class="mt-h" id="cfg"><h2>Ajustes del carro</h2><small>se guardan en este celular</small></div>
   <section class="mt-panel" aria-labelledby="cfg">
@@ -100,6 +114,8 @@
 
 <script src="tesla-data.js"></script>
 <script src="tesla-config.js"></script>
+<script src="tesla-kit.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 <script>
 (function () {
   var C = window.TESLA_CONFIG;

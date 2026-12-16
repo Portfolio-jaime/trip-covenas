@@ -80,3 +80,9 @@ a.mt-card:hover { transform: translateY(-2px); border-color: var(--ocean); }
 .mt-empty { text-align: center; color: var(--ink-soft); padding: 22px; border: 1px dashed var(--line); border-radius: 14px; }
 .mt-io { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .mt-io textarea { min-height: 70px; }
+
+/* Mi kit de carga */
+.mt-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.mt-check { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; }
+.mt-check input { width: 18px; height: 18px; accent-color: var(--brand); flex: 0 0 auto; }
+.mt-gap { margin-top: 10px; }
