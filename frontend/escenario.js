@@ -1,6 +1,5 @@
 // Pestaña "Contingencia": reparto de la cabaña si cambian las noches de algunas personas.
-// Por cada familia muestra lo que le faltaba de la cuota original, el pago extra (o el
-// descuento) por la salida y el total a consignar, con un mensaje listo para copiar.
+// Por persona muestra la cuota original y, aparte, la contingente, con un mensaje para copiar.
 // Los números los calcula la API a partir de la pestaña "Escenario" de la hoja.
 (function () {
   function pesos(n) { return (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("es-CO"); }
@@ -10,27 +9,32 @@
     return nombres.slice(0, -1).join(", ") + " y " + nombres[nombres.length - 1];
   }
 
-  function grupoDe(p, e) { return e.grupos.filter(function (x) { return x.nombre === p.grupo; })[0] || null; }
+  function estado(cuota, falta) { return falta > 0 ? "falta " + pesos(falta) : (cuota > 0 ? "pagada ✓" : "al día"); }
 
   function mensaje(p, e) {
     var l = ["Hola " + p.nombre + " 👋",
       "Por la salida de " + unir(e.salen) + ", la cabaña pasa de " + pesos(e.tarifaOriginal) + " a " +
-      pesos(e.tarifaNoche) + " por persona y noche."];
-    var g = grupoDe(p, e);
-    if (p.falta <= 0) {
-      l.push("Con lo que ya abonó tu grupo estás al día. ¡Gracias!");
-      if (g && g.sobra > 0) l.push("Quedan " + pesos(g.sobra) + " a favor del grupo.");
-      return l.join("\n");
-    }
-    l.push("Lo que te faltaba de tu cuota original: " + pesos(p.faltaOriginal));
-    if (p.ajuste > 0) l.push("Pago extra por la salida: " + pesos(p.ajuste));
-    else if (p.ajuste < 0) l.push("Descuento por la salida: " + pesos(p.ajuste));
-    l.push("Total a consignar: " + pesos(p.falta));
+      pesos(e.tarifaNoche) + " por persona y noche.",
+      "Cuota original: " + pesos(p.cuotaOriginal) + " (" + estado(p.cuotaOriginal, p.faltaOriginal) + ")",
+      (p.cuotaContingente < 0 ? "Descuento: " : "Cuota contingente: ") + pesos(p.cuotaContingente) +
+        " (" + estado(p.cuotaContingente, p.faltaContingente) + ")"];
+    l.push(p.falta > 0 ? "Te falta consignar: " + pesos(p.falta) + "." : "Estás al día. ¡Gracias!");
     return l.join("\n");
   }
 
   function mensajes(e) {
     return e.personas.filter(function (p) { return p.va; }).map(function (p) { return { nombre: p.nombre, texto: mensaje(p, e) }; });
+  }
+
+  // Texto corto para el grupo de WhatsApp: una línea por persona, con las dos cuotas separadas.
+  function resumenTexto(e) {
+    var l = ["🏖️ Coveñas · cabaña sin " + unir(e.salen), ""];
+    e.personas.forEach(function (p) {
+      if (!p.va) return;
+      l.push(p.nombre + ": original " + pesos(p.cuotaOriginal) + " (" + estado(p.cuotaOriginal, p.faltaOriginal) + ")" +
+        " · contingente " + pesos(p.cuotaContingente) + " (" + estado(p.cuotaContingente, p.faltaContingente) + ")");
+    });
+    return l.join("\n");
   }
 
   function el(tag, cls, txt) {
@@ -56,8 +60,8 @@
     res.appendChild(el("div", "b-name", "Sin " + unir(e.salen)));
     res.appendChild(el("p", "section-note", e.personasQueVan + " personas · " + e.nochesTotales + " noches · " +
       pesos(e.tarifaNoche) + " por persona y noche (antes " + pesos(e.tarifaOriginal) + ")"));
-    res.appendChild(el("p", "section-note", "Falta de la cabaña: " + pesos(e.faltaOriginalTotal) + " con la cuota original, " +
-      pesos(e.faltaTotal) + " con el cambio. Lo ya abonado se mantiene."));
+    res.appendChild(el("p", "section-note", "Falta de la cabaña: " + pesos(e.faltaOriginalTotal) + " de cuotas originales y " +
+      pesos(e.faltaContingenteTotal) + " de contingentes. Lo ya abonado se mantiene."));
     box.appendChild(res);
     if (e.sinCoincidencia && e.sinCoincidencia.length) {
       var av = el("div", "b-card", "No encontré en Personas a: " + e.sinCoincidencia.join(", ") + ". Revisa el nombre en la pestaña Escenario.");
@@ -85,7 +89,7 @@
         box.appendChild(card);
         return;
       }
-      card.appendChild(el("p", "section-note", p.noches + " noches · cuota " + pesos(p.debe)));
+      card.appendChild(el("p", "section-note", p.noches + " noches"));
       var pre = el("pre", null, mensaje(p, e));
       pre.style.cssText = "white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0;padding:10px;border-radius:10px;background:var(--surface-2)";
       card.appendChild(pre);
@@ -96,5 +100,39 @@
     });
   }
 
-  window.ESCENARIO = { mensaje: mensaje, mensajes: mensajes, render: render, pesos: pesos };
+  // Lista por persona para Resumen y Personas: cuota original y, abajo y aparte, la contingente.
+  // `extras` trae lo que cada quien tiene en gastos variables (la API normal), por nombre.
+  function cuotas(box, e, extras) {
+    box.textContent = "";
+    e.personas.forEach(function (p) {
+      var card = el("div", "b-card");
+      var top = el("div", "b-top");
+      var nombre = el("div");
+      nombre.appendChild(el("span", "b-name", p.nombre));
+      if (p.principal) nombre.appendChild(el("span", "pill rol", "Principal"));
+      top.appendChild(nombre);
+      var pill = !p.va ? ["pendiente", "No viaja"] : (p.falta > 0 ? ["debe", "Falta " + pesos(p.falta)] : ["aldia", "Al día"]);
+      top.appendChild(el("span", "pill " + pill[0], pill[1]));
+      card.appendChild(top);
+      if (p.va) {
+        card.appendChild(linea("Cuota original", p.cuotaOriginal, p.faltaOriginal));
+        card.appendChild(linea(p.cuotaContingente < 0 ? "Descuento por la salida" : "Cuota contingente", p.cuotaContingente, p.faltaContingente));
+        var g = extras && extras[p.nombre];
+        if (g && g.costoGastos) card.appendChild(el("p", "section-note", "Gastos variables: " + pesos(g.costoGastos)));
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function linea(titulo, cuota, falta) {
+    var f = el("div");
+    f.style.cssText = "display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px";
+    f.appendChild(el("span", null, titulo + " " + pesos(cuota)));
+    var est = el("b", null, estado(cuota, falta));
+    est.style.color = falta > 0 ? "var(--coral)" : "var(--sea-green)";
+    f.appendChild(est);
+    return f;
+  }
+
+  window.ESCENARIO = { mensaje: mensaje, mensajes: mensajes, resumenTexto: resumenTexto, render: render, cuotas: cuotas, pesos: pesos };
 })();
