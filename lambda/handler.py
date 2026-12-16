@@ -445,6 +445,9 @@ def parse_escenario(values: list[list[Any]]) -> dict[str, float]:
     return out
 
 
+REDONDEO_MAXIMO = 5_000  # pesos: lo más que se perdona cuando la cabaña ya está pagada
+
+
 def build_escenario(
     cabana: dict, personas: list[dict], abonos: list[dict], cambios: dict[str, float],
     cuotas_hoja: dict[str, dict] | None = None,
@@ -545,6 +548,14 @@ def build_escenario(
         })
 
     personas_out = [detalle[id(p)] for p in nuevas]  # en el orden de Personas, no por familia
+
+    # Con la cabaña ya pagada en total, los restos de redondeo entre familias no son deuda.
+    if sum(a["valor"] for a in abonos) >= cabana["costoTotal"]:
+        for p in personas_out:
+            if 0 < p["falta"] <= REDONDEO_MAXIMO:
+                p["faltaOriginal"] = p["faltaContingente"] = p["falta"] = 0
+        for g in grupos_out:
+            g["falta"] = sum(p["falta"] for p in personas_out if p["grupo"] == g["nombre"])
     return {
         "tarifaNoche": _to_money_int(tarifa),
         "tarifaOriginal": _to_money_int(tarifa_antes),

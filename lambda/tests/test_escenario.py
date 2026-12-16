@@ -64,6 +64,23 @@ class EscenarioTest(unittest.TestCase):
         self.assertEqual(p["Diana"]["falta"], 0)  # pagó lo suyo completo
         self.assertEqual(p["Diana"]["abonoContingente"], 1_500_000 - ORIGINAL)
 
+    def test_con_la_cabana_pagada_no_queda_deuda_por_redondeo(self):
+        def con(abonos):
+            data = handler.build_summary(CABANA, PERS, ABON[:1] + abonos, [["Fecha", "Quién pagó", "Categoría", "Descripción", "Valor"]],
+                                         {"Escenario": ESC})
+            return {x["nombre"]: x for x in data["escenario"]["personas"]}
+        justo = [[46000, "Sandra", "Sandra", "Abono", 1_502_000], [46000, "Andrés", "Andrés", "Abono", 4_498_000],
+                 [46000, "Paty", "Paty", "Abono", 1_500_000]]
+        self.assertEqual(sum(x["falta"] for x in con(justo).values()), 0)
+        # si la cabaña aún no está completa, los 2.000 siguen apareciendo
+        falta = [[46000, "Sandra", "Sandra", "Abono", 1_500_000], [46000, "Andrés", "Andrés", "Abono", 4_498_000],
+                 [46000, "Paty", "Paty", "Abono", 1_500_000]]
+        self.assertEqual(sum(x["falta"] for x in con(falta).values()), 2_000)
+        # una deuda grande no se perdona aunque otra familia haya pagado de más
+        grande = [[46000, "Sandra", "Sandra", "Abono", 2_500_000], [46000, "Andrés", "Andrés", "Abono", 3_500_000],
+                  [46000, "Paty", "Paty", "Abono", 1_500_000]]
+        self.assertGreater(sum(x["falta"] for x in con(grande).values()), 900_000)
+
     def test_las_personas_van_en_el_orden_de_la_hoja_y_los_totales_cuadran(self):
         e = resumen(ESC)["escenario"]
         self.assertEqual([x["nombre"] for x in e["personas"]], [r[0] for r in PERS[1:]])
