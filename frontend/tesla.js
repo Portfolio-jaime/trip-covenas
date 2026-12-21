@@ -167,7 +167,7 @@
   var state = {
     dir: "ida", route: "monteria", startSoc: 97, reserve: 10,
     style: "normal", load: "medio", scenario: "realista",
-    usable: D.vehicle.usableKwh, price: 1800, customKw: 11, depart: "04:30",
+    usable: D.vehicle.usableKwh, price: 1900, customKw: 11, depart: "04:30",
     stops: {}, preset: "IDA"
   };
 
@@ -285,7 +285,7 @@
     var stopsInPlan = res.steps.filter(function (s) { return s.type === "stop"; });
     var enFatima = stopsInPlan.filter(function (s) { return s.chargerId === "fatima"; })[0];
     if (enFatima && cfg.scenario !== "nominal") {
-      items.push(['info', "Fátima rinde 20–25 kW en la práctica aunque la app diga 40 kW: con este plan son " + dur(enFatima.min) + " ahí, más lo que tarde si se desconecta."]);
+      items.push(['info', "Fátima rinde ~20 kW en la práctica aunque la app diga 40 kW: con este plan son " + dur(enFatima.min) + " ahí, más lo que tarde si se desconecta."]);
     }
     if (!items.length) items.push(['ok', "Sin alertas con estos supuestos."]);
     return items.map(function (a) { return '<li class="tz-alert ' + a[0] + '">' + a[1] + "</li>"; }).join("");
