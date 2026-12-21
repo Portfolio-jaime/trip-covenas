@@ -15,8 +15,8 @@ assert.strictEqual(r.nivel, null);
 assert(r.esperado > 55 && r.esperado < 72, "esperado en Remedios: " + r.esperado);
 assert.strictEqual(r.proximo.id, "fatima");
 
-// Plan de ida: llegada prevista a Fátima ≈ 29 %.
-assert(Math.abs(at("ida", 52.1 + 0.001, "").proximo.llegadaPlan - 29) <= 2);
+// Plan de ida: llegada prevista a Fátima ≈ 26 % (Popalito → Fátima 307 km).
+assert(Math.abs(at("ida", 52.1 + 0.001, "").proximo.llegadaPlan - 26) <= 2);
 
 // Umbrales sobre la llegada prevista: ≥15 bien, 10–15 despacio, <10 no llega.
 const falta = r.esperado - r.proximo.llegadaPlan;
@@ -42,10 +42,10 @@ assert.strictEqual(f.aqui.cargarA, 45);
 assert.strictEqual(f.proximo.id, "castellana");
 assert.strictEqual(at("regreso", 372, 73).aqui.cargarA, 100);
 
-// Regreso Fátima → Popalito: llega ≈ 28 % menos 5 de colchón por la subida.
+// Regreso Fátima → Popalito: llega ≈ 25 % menos 5 de colchón por la subida.
 const v = at("regreso", 371.9 - 4, "");
 assert.strictEqual(v.proximo.id, "popalito");
-assert(Math.abs(v.proximo.llegadaPlan - 23) <= 2, "popalito: " + v.proximo.llegadaPlan);
+assert(Math.abs(v.proximo.llegadaPlan - 20) <= 2, "popalito: " + v.proximo.llegadaPlan);
 
 // En el destino no hay próximo tramo.
 assert.strictEqual(at("ida", 551.9, 70).proximo, null);

@@ -12,6 +12,7 @@
 //   Fátima 100% → Popalito (regreso): llegó con 4–36% según velocidad (64–96% gastado) → factor de subida 1,15.
 //   Fátima → Rincón del Mar / Coveñas: 50–68% gastado en AWD (~195 km) → tramos del Caribe subidos
 //   (155 y 170 Wh/km) porque el calor y el A/C pesan más que en la montaña.
+//   Regreso real del 12/dic: Montería → Fátima 91 km (100→77%), Fátima → Popalito 315 km (100→17%, 157 Wh/km).
 // Ojo: los bots (Optimus) y ABRP son más optimistas que la realidad; los reportes de conductores mandan.
 window.TESLA_DATA = {
   vehicle: { usableKwh: 60, note: "Model Y RWD (LFP). Capacidad útil asumida, editable." },
@@ -41,9 +42,9 @@ window.TESLA_DATA = {
   nodes: {
     casa:        { short: "Casa", name: "Casa (Medellín)",                 km: 0,   chargers: [] },
     popalito:    { short: "Popalito", name: "Popalito (Barbosa)",              km: 60,  chargers: ["popalito"] },
-    corredor:    { short: "Corredor", name: "Corredor Remedios–Segovia",       km: 210, chargers: ["hipotesis"], hypothetical: true },
-    fatima:      { short: "Fátima", name: "Fátima (La Apartada)",            km: 355, chargers: ["fatima"] },
-    planetarica: { short: "P. Rica", name: "Planeta Rica",                    km: 405, chargers: ["hipotesis"], hypothetical: true },
+    corredor:    { short: "Corredor", name: "Corredor Remedios–Segovia",       km: 216, chargers: ["hipotesis"], hypothetical: true },
+    fatima:      { short: "Fátima", name: "Fátima (La Apartada)",            km: 367, chargers: ["fatima"] },
+    planetarica: { short: "P. Rica", name: "Planeta Rica",                    km: 409, chargers: ["hipotesis"], hypothetical: true },
     monteria:    { short: "Montería", name: "Montería",                        km: 458, chargers: ["castellana", "places"] },
     sincelejo:   { short: "Sincelejo", name: "Sincelejo",                       km: 511, chargers: ["doilgas"] },
     covenas:     { short: "Coveñas", name: "Coveñas (cabaña)",                km: 548, chargers: [] }
@@ -60,10 +61,10 @@ window.TESLA_DATA = {
   // Tramos (sentido ida): km, Wh/km base, y factor de consumo al regreso (subida/viento).
   legs: {
     "casa>popalito":        { km: 60,  wh: 200, ret: 1.00 },
-    "popalito>corredor":    { km: 150, wh: 140, ret: 1.15 },
-    "corredor>fatima":      { km: 145, wh: 140, ret: 1.15 },
-    "fatima>planetarica":   { km: 50,  wh: 155, ret: 1.10 },
-    "planetarica>monteria": { km: 53,  wh: 155, ret: 1.10 },
+    "popalito>corredor":    { km: 156, wh: 140, ret: 1.15 },
+    "corredor>fatima":      { km: 151, wh: 140, ret: 1.15 },
+    "fatima>planetarica":   { km: 42,  wh: 155, ret: 1.10 },
+    "planetarica>monteria": { km: 49,  wh: 155, ret: 1.10 },
     "monteria>covenas":     { km: 90,  wh: 170, ret: 1.00 },
     "fatima>sincelejo":     { km: 156, wh: 155, ret: 1.00 },
     "sincelejo>covenas":    { km: 58,  wh: 150, ret: 1.00 }
@@ -80,15 +81,15 @@ window.TESLA_DATA = {
     fatima: {
       name: "Terpel Voltex Fátima", place: "La Apartada, ≈18 km después de Caucasia hacia Planeta Rica (en otros mensajes aparece como 'Caucasia')",
       connector: "CCS1 y CCS2",
-      kw: { nominal: 40, realista: 25, malo: 10 }, overheadMin: { nominal: 8, realista: 12, malo: 30 },
+      kw: { nominal: 40, realista: 20, malo: 10 }, overheadMin: { nominal: 8, realista: 12, malo: 30 },
       status: "warn", statusText: "Intermitente",
-      notes: "La app dice 40 kW. Cuatro reportes dan 20–22 kW (uno a las 13:30 con 40 °C) y dos del 5/ago dieron 37 y 45 kW, así que varía mucho: planea ~25 kW. La señal 4G se cae y corta la sesión (10/oct: solo subieron a 80%); hay que tener la app de Terpel y no alejar el celular del carro. Hubo un día fuera de servicio (23/ago). Es el único cargador rápido en los ~300 km Popalito–Montería."
+      notes: "La app dice 40 kW. Cuatro reportes dan 20–22 kW (uno a las 13:30 con 40 °C) y dos del 5/ago dieron 37 y 45 kW, así que varía mucho: planea ~20 kW. El 12/dic dio 20 kW estables con dos pausas cortas (77→100% en 51 min, $1.900/kWh). La señal 4G se cae y corta la sesión (10/oct: solo subieron a 80%); hay que tener la app de Terpel y no alejar el celular del carro. Hubo un día fuera de servicio (23/ago). Es el único cargador rápido en los ~300 km Popalito–Montería."
     },
     castellana: {
       name: "MubOn / Voltia Plaza La Castellana", place: "Montería (centro comercial)", connector: "CCS2 (verificar en la app MubOn)",
-      kw: { nominal: 60, realista: 60, malo: 30 }, overheadMin: { nominal: 8, realista: 10, malo: 20 },
+      kw: { nominal: 60, realista: 45, malo: 30 }, overheadMin: { nominal: 8, realista: 10, malo: 20 },
       status: "ok", statusText: "Nuevo · 3 reportes de uso",
-      notes: "Dos conductores cargaron aquí a 90% (19/ago) y a 100% (22/nov, de regreso). Según el grupo: 60 kW si estás solo, baja a 30 kW si llega otro carro (2 puntos). Centro comercial: se puede comer mientras carga. Es la parada que mejor funciona entre Fátima y la costa."
+      notes: "Dos conductores cargaron aquí a 90% (19/ago) y a 100% (22/nov, de regreso). Según el grupo: 60 kW si estás solo, baja a 30 kW si llega otro carro (2 puntos). Centro comercial: se puede comer mientras carga. El 12/dic: 25→100% en 1 h 30 efectiva (≈31 kW de promedio, $89.575). Es la parada que mejor funciona entre Fátima y la costa."
     },
     places: {
       name: "Places Mall (MubOn AC)", place: "Montería (centro comercial)", connector: "Tipo 2 · AC",
@@ -136,6 +137,8 @@ window.TESLA_DATA = {
 
   // Reportes reales de los grupos, sin nombres. SoC = % de batería.
   reports: [
+    { date: "12/dic", car: "RWD (probable, ~60 kWh)", route: "Cartagena → Medellín (regreso, por Montería)",
+      text: "Salió 4:45 al 100%. MubOn Montería con 25% → 100% en 1 h 30. Fátima con 77% → 100% en 51 min (20 kW, dos pausas cortas). Fátima → Barbosa 315 km gastando 83% (llegó con 17%, 157 Wh/km). Cargó ahí a 63% y llegó a Medellín con 48%. 739 km, 15 h 23 min, 3 h 22 min cargando, $172.311. Su consejo: llenar al 100% en Montería y no depender de Fátima." },
     { date: "4/dic", car: "RWD (probable)", route: "Medellín → Cartagena (por Sincelejo)",
       text: "Popalito a las 5:40, cargó a 100% y, manejando muy duro, llegó a Fátima con 25%. Fátima cargaba a la mitad de los 40 kW, con mala señal y varias desconexiones: salió con 60% hacia el mediodía. En Doilgas (Sincelejo) cargó rápido a 99% y llegó a Cartagena con 35% a las 7 p. m." },
     { date: "22–23/nov", car: "AWD", route: "Medellín ⇄ Rincón del Mar (Coveñas)",
@@ -184,7 +187,8 @@ window.TESLA_DATA = {
     { name: "Hoteles en Caucasia, Zaragoza, Segovia o Remedios", text: "Airbnb y Booking tienen filtro de 'cargador para vehículo eléctrico'. Un Tipo 2 de 7–11 kW durante una comida o noche sirve de respaldo en el tramo de ~300 km sin rápido." },
     { name: "Rincón del Mar y San Antero", text: "Un conductor cargó a 220 V en la casa de unos amigos en Balsillas (enchufe del fogón) y ofreció conseguir quién deje cargar a otros. Sin cargador público reportado ahí. Pregunta a la cabaña por una toma de 220 V; sin ella, el plan depende de Montería." },
     { name: "Planeta Rica", text: "Un viajero durmió ahí (modo centinela toda la noche) pero no hay cargador reportado. Revisar PlugShare y Electromaps antes de contar con él.", link: "https://www.plugshare.com" },
-    { name: "Tolú", text: "En el chat compartieron un punto de Electromaps en Tolú (24/jul). Sin verificar, y queda del lado de Sincelejo.", link: "https://map.electromaps.com/en/p/819465" },
+    { name: "Jerusalema y Marbella Safari (zona de Tolú–Coveñas)", text: "Mencionados en el grupo (11/dic) como sitios con cargador, probablemente lentos (AC). Sin verificar: llamar antes; sirven de respaldo si la cabaña no tiene toma." },
+    { name: "Tolú", text: "Hay un MubOn lento reportado (11/dic) y en el chat compartieron un punto de Electromaps (24/jul). Sin verificar, y queda del lado de Sincelejo.", link: "https://map.electromaps.com/en/p/819465" },
     { name: "Mata de Caña–Urrá (entre Cereté y Lorica) · MubOn AC", text: "4 mangueras Tipo 2 que dicen 22 kW, pero el Model Y RWD solo recibe 11 kW (AC trifásico). El 27/jul 2 de las 4 estaban dañadas. Con prepago en la app MubOn y restaurante. Respaldo antes de Coveñas si falla Montería; no es parada rápida." },
     { name: "Supercargador Tesla Unicentro (Medellín, Cra 66B #34A-76)", text: "8 puestos V4 de hasta 325 kW, 24 h, CCS2, ≈ $1.300/kWh según prensa (may–jun 2026). Para salir de Medellín al 100% si no se carga en casa. No hay supercargadores Tesla en la ruta." },
     { name: "Los Manguitos (Ruta al Mar)", text: "Aparece en tu infografía como punto a confirmar. No se encontró reporte en los chats." }
@@ -205,7 +209,7 @@ window.TESLA_DATA = {
     "Fin de año = temporada alta: filas en los cargadores. Salir temprano y tener el plan B definido.",
     "Confirmar con la propietaria si hay toma en la cabaña, y de cuántos amperios.",
     "En el regreso, bajar la velocidad: Fátima→Popalito consume ~15% más que la ida, y a 130–140 km/h se llegó con solo 10%.",
-    "En Fátima, no confiar en los 40 kW de la app: planear 20 kW (≈2 h) y llevar comida y entretenimiento.",
+    "En Fátima, no confiar en los 40 kW de la app: planear 20 kW (≈1 h de 77 a 100%, 2 h desde bajo) y llevar comida y entretenimiento.",
     "Montar ruta en ABRP con carga real (no la de ficha) y comparar contra la pantalla del Tesla.",
     "Después del viaje, registrar el viaje en teslacolombiamotorsclub.com/tecnico/viajes."
   ],
@@ -213,7 +217,7 @@ window.TESLA_DATA = {
   sources: [
     "Grupo de WhatsApp 'Viajes' y 'Viajes y Rutas' (Tesla Colombia Motors Club), mayo–octubre 2026.",
     "Ruta ABRP de Andrés: 457,6 km Poblado → Montería sin cargar, 122 Wh/km, 99% → 25%.",
-    "Reportes nuevos del grupo 'Viajes' hasta el 23/nov/2026 (Rincón del Mar, Cartagena, Barranquilla).",
+    "Reportes nuevos del grupo 'Viajes' hasta el 21/dic/2026 (Rincón del Mar, Cartagena, Barranquilla).",
     "Reportes del 2 al 5 de diciembre de 2026 (Fátima intermitente, hotel en Caucasia).",
     "Distancias por carretera (rome2rio): Caucasia–La Apartada 18 km, La Apartada–Montería 103 km, Montería–Coveñas ≈ 90 km, Caucasia–Planeta Rica 68 km."
   ]
